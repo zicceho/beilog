@@ -1,28 +1,40 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import {
+  cleanPostSummaries,
+  fetchGlobalAllData
+} from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
 import {
   getCategoryNameFromSlug,
   getCategorySlug
 } from '@/lib/utils/category'
+import { getFeaturedPostType } from '@/lib/utils/featuredPost'
 
 /**
- * 分类页
- * @param {*} props
- * @returns
+ * 栏目分页
  */
-
 export default function Category(props) {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
-  return <DynamicLayout theme={theme} layoutName='LayoutPostList' {...props} />
+
+  return (
+    <DynamicLayout
+      theme={theme}
+      layoutName='LayoutPostList'
+      {...props}
+    />
+  )
 }
 
 export async function getStaticProps({
-  params: { category: categoryParam, page },
+  params: {
+    category: categoryParam,
+    page
+  },
   locale
 }) {
   const from = 'category-page-props'
+
   let props = await fetchGlobalAllData({ from, locale })
 
   const category = getCategoryNameFromSlug(
@@ -30,49 +42,94 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  const canonicalSlug = getCategorySlug(category, props.NOTION_CONFIG)
-  const incomingSlug = decodeURIComponent(String(categoryParam || ''))
+  const canonicalSlug = getCategorySlug(
+    category,
+    props.NOTION_CONFIG
+  )
+
+  const incomingSlug = decodeURIComponent(
+    String(categoryParam || '')
+  )
+
+  const pageNumber = Number(page) || 1
 
   if (incomingSlug !== canonicalSlug) {
     return {
       redirect: {
         destination: `/category/${encodeURIComponent(
           canonicalSlug
-        )}/page/${page}`,
+        )}/page/${pageNumber}`,
         permanent: true
       }
     }
   }
 
-  // 过滤状态类型
-  props.posts = props.allPages
-    ?.filter(page => page.type === 'Post' && page.status === 'Published')
-    .filter(post => post && post.category && post.category.includes(category))
+  // 1. 获取当前栏目全部已发布节目
+  const categoryPosts = (
+    props.allPages || []
+  )
+    .filter(
+      post =>
+        post &&
+        post.type === 'Post' &&
+        post.status === 'Published' &&
+        post.category &&
+        post.category.includes(category)
+    )
 
-  // ⭐ 新增：分类页面按时间由新到旧排序（只作用于当前页面的 props.posts）
-  props.posts.sort((a, b) => {
-    const dateA = new Date(a.date?.start_date || a.date || 0).getTime()
-    const dateB = new Date(b.date?.start_date || b.date || 0).getTime()
-    return dateB - dateA // 降序：最新的在最前面
+  // 2. 保留原有排序
+  categoryPosts.sort((a, b) => {
+    const dateA = new Date(
+      a.date?.start_date || a.date || 0
+    ).getTime()
+
+    const dateB = new Date(
+      b.date?.start_date || b.date || 0
+    ).getTime()
+
+    return dateB - dateA
   })
 
-  // 处理文章页数
-  props.postCount = props.posts.length
-  const POSTS_PER_PAGE = siteConfig('POSTS_PER_PAGE', 12, props?.NOTION_CONFIG)
-  
-  // 处理分页
-  props.posts = props.posts.slice(
-    POSTS_PER_PAGE * (page - 1),
-    POSTS_PER_PAGE * page
+  // 3. 从当前栏目全部节目中筛选精选
+  const featuredPosts = categoryPosts
+    .map(post => ({
+      ...post,
+      featuredType: getFeaturedPostType(post)
+    }))
+    .filter(
+      post =>
+        post.featuredType === 'pinned' ||
+        post.featuredType === 'featured'
+    )
+
+  // 4. 精选数据独立传递
+  props.featuredPosts = cleanPostSummaries(featuredPosts)
+  props.featuredPostCount = featuredPosts.length
+
+  // 5. 全部节目数量
+  props.postCount = categoryPosts.length
+
+  // 6. 保留原有分页计算
+  const POSTS_PER_PAGE = siteConfig(
+    'POSTS_PER_PAGE',
+    12,
+    props.NOTION_CONFIG
+  )
+
+  // 7. 当前页节目
+  props.posts = categoryPosts.slice(
+    POSTS_PER_PAGE * (pageNumber - 1),
+    POSTS_PER_PAGE * pageNumber
   )
 
   delete props.allPages
-  props.page = page
 
-  props = { ...props, category, page }
+  props.category = category
+  props.page = pageNumber
 
   return {
     props,
+
     revalidate: process.env.EXPORT
       ? undefined
       : siteConfig(
@@ -85,28 +142,48 @@ export async function getStaticProps({
 
 export async function getStaticPaths() {
   const from = 'category-paths'
-  const { categoryOptions, allPages, NOTION_CONFIG } = await fetchGlobalAllData({
-    from
-  })
+
+  const {
+    categoryOptions,
+    allPages,
+    NOTION_CONFIG
+  } = await fetchGlobalAllData({ from })
+
   const paths = []
 
   categoryOptions?.forEach(category => {
-    // 过滤状态类型
-    const categoryPosts = allPages
-      ?.filter(page => page.type === 'Post' && page.status === 'Published')
+    const categoryPosts = (allPages || [])
       .filter(
-        post => post && post.category && post.category.includes(category.name)
+        page =>
+          page.type === 'Post' &&
+          page.status === 'Published'
       )
-    // 处理文章页数
+      .filter(
+        post =>
+          post &&
+          post.category &&
+          post.category.includes(category.name)
+      )
+
     const postCount = categoryPosts.length
+
     const totalPages = Math.ceil(
-      postCount / siteConfig('POSTS_PER_PAGE', null, NOTION_CONFIG)
+      postCount /
+        siteConfig(
+          'POSTS_PER_PAGE',
+          null,
+          NOTION_CONFIG
+        )
     )
+
     if (totalPages > 1) {
       for (let i = 1; i <= totalPages; i++) {
         paths.push({
           params: {
-            category: getCategorySlug(category.name, NOTION_CONFIG),
+            category: getCategorySlug(
+              category.name,
+              NOTION_CONFIG
+            ),
             page: '' + i
           }
         })
