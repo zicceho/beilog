@@ -249,7 +249,6 @@ export default function SlotBar(props) {
       (activeTab ? introMap[activeTab.id] : '')
 
     const currentName = activeTab?.name || category
-    const currentCount = activeTab?.count ?? 0
 
     return (
       <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
@@ -269,10 +268,6 @@ export default function SlotBar(props) {
                   {currentName}
                 </h1>
               </div>
-
-              <span className='text-xs text-gray-400 dark:text-gray-500'>
-                {currentCount} 期节目
-              </span>
             </div>
           </div>
 
