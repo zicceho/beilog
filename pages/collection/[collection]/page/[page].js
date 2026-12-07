@@ -10,14 +10,7 @@ import {
 
 export default function CollectionPage(props) {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
-
-  return (
-    <DynamicLayout
-      theme={theme}
-      layoutName='LayoutPostList'
-      {...props}
-    />
-  )
+  return <DynamicLayout theme={theme} layoutName='LayoutPostList' {...props} />
 }
 
 export async function getStaticProps({
@@ -32,14 +25,8 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  const canonicalSlug = getCollectionSlug(
-    collection,
-    props.NOTION_CONFIG
-  )
-
-  const incomingSlug = decodeURIComponent(
-    String(collectionParam || '')
-  )
+  const canonicalSlug = getCollectionSlug(collection, props.NOTION_CONFIG)
+  const incomingSlug = decodeURIComponent(String(collectionParam || ''))
 
   if (incomingSlug !== canonicalSlug) {
     return {
@@ -52,51 +39,36 @@ export async function getStaticProps({
     }
   }
 
-  const currentPage = Math.max(1, Number.parseInt(page, 10) || 1)
+  props.posts = (props.allPages || []).filter(
+    post =>
+      post?.type === 'Post' &&
+      post?.status === 'Published' &&
+      post?.collection === collection
+  )
 
-  const allCollectionPosts = (props.allPages || [])
-    .filter(
-      post =>
-        post &&
-        post.type === 'Post' &&
-        post.status === 'Published' &&
-        post.collection === collection
-    )
-    .sort((a, b) => {
-      const dateA = new Date(a.date?.start_date || a.date || 0).getTime()
-      const dateB = new Date(b.date?.start_date || b.date || 0).getTime()
-      return dateB - dateA
-    })
+  props.posts.sort((a, b) => {
+    const dateA = new Date(a?.date?.start_date || a?.date || 0).getTime()
+    const dateB = new Date(b?.date?.start_date || b?.date || 0).getTime()
+    return dateB - dateA
+  })
 
-  const postsPerPage = siteConfig(
+  props.postCount = props.posts.length
+
+  const POSTS_PER_PAGE = siteConfig(
     'POSTS_PER_PAGE',
     12,
     props.NOTION_CONFIG
   )
 
-  const totalPages = Math.ceil(
-    allCollectionPosts.length / postsPerPage
-  )
-
-  if (currentPage < 2 || currentPage > totalPages) {
-    return {
-      notFound: true
-    }
-  }
-
-  props.postCount = allCollectionPosts.length
-  props.posts = allCollectionPosts.slice(
-    postsPerPage * (currentPage - 1),
-    postsPerPage * currentPage
+  props.posts = props.posts.slice(
+    POSTS_PER_PAGE * (Number(page) - 1),
+    POSTS_PER_PAGE * Number(page)
   )
 
   delete props.allPages
 
-  props = {
-    ...props,
-    collection,
-    page: currentPage
-  }
+  props.page = Number(page)
+  props = { ...props, collection, page: Number(page) }
 
   return {
     props,
@@ -112,11 +84,9 @@ export async function getStaticProps({
 
 export async function getStaticPaths() {
   const {
-    allPages = [],
-    NOTION_CONFIG
-  } = await fetchGlobalAllData({
-    from: 'collection-page-paths'
-  })
+    NOTION_CONFIG,
+    allPages = []
+  } = await fetchGlobalAllData({ from: 'collection-paths' })
 
   const mapping = siteConfig(
     'POST_URL_PREFIX_MAPPING_COLLECTION',
@@ -129,26 +99,27 @@ export async function getStaticPaths() {
       ? Object.keys(mapping)
       : []
 
-  const postsPerPage = siteConfig(
+  const POSTS_PER_PAGE = siteConfig(
     'POSTS_PER_PAGE',
     12,
     NOTION_CONFIG
   )
 
+  const publishedPosts = allPages.filter(
+    post => post?.type === 'Post' && post?.status === 'Published'
+  )
+
   const paths = []
 
-  for (const collection of collections) {
-    const postCount = allPages.filter(
-      post =>
-        post &&
-        post.type === 'Post' &&
-        post.status === 'Published' &&
-        post.collection === collection
-    ).length
+  collections.forEach(collection => {
+    const collectionPosts = publishedPosts.filter(
+      post => post?.collection === collection
+    )
 
-    const totalPages = Math.ceil(postCount / postsPerPage)
+    const totalPages = Math.ceil(
+      collectionPosts.length / POSTS_PER_PAGE
+    )
 
-    // 第 1 页由合集首页承载，这里只生成第 2 页及之后
     for (let page = 2; page <= totalPages; page++) {
       paths.push({
         params: {
@@ -157,7 +128,7 @@ export async function getStaticPaths() {
         }
       })
     }
-  }
+  })
 
   return {
     paths,
