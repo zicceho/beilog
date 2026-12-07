@@ -29,6 +29,7 @@ import RightFloatArea from './components/RightFloatArea'
 import SearchNav from './components/SearchNav'
 import SideRight from './components/SideRight'
 import SlotBar from './components/SlotBar'
+import CategoryPostList from './components/CategoryPostList'
 import CollectionBar from './components/CollectionBar'
 import TagItemMini from './components/TagItemMini'
 import TocDrawer from './components/TocDrawer'
@@ -88,14 +89,7 @@ const LayoutBase = props => {
       }
     : null
 
-  const categoryHeroPost = isCategoryPage
-    ? {
-        type: 'Page',
-        title: '栏目',
-        pageCover: props?.siteInfo?.pageCover,
-        pageIcon: null
-      }
-    : null
+  const categoryHeroPost = null
 
   const collectionHeroPost = isCollectionPage
     ? {
@@ -181,9 +175,18 @@ const LayoutPostList = props => {
   const isCollectionPage =
     router.pathname === '/collection/[collection]' ||
     router.pathname === '/collection/[collection]/page/[page]'
+  const isCategoryPage =
+    router.pathname === '/category/[category]' ||
+    router.pathname === '/category/[category]/page/[page]'
   const { posts = [], siteInfo } = props
 
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
+
+  // 栏目详情页使用独立内容 Tab。
+  // 首页、合集页、搜索页等继续使用原有布局。
+  if (isCategoryPage) {
+    return <CategoryPostList {...props} />
+  }
 
   // 首页选文、优先级、数量限制和“最新”标记已统一由 pages/index.js 完成
   // 此处仅负责渲染，不再二次分类或截断
