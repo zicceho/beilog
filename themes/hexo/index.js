@@ -29,6 +29,7 @@ import RightFloatArea from './components/RightFloatArea'
 import SearchNav from './components/SearchNav'
 import SideRight from './components/SideRight'
 import SlotBar from './components/SlotBar'
+import CollectionBar from './components/CollectionBar'
 import TagItemMini from './components/TagItemMini'
 import TocDrawer from './components/TocDrawer'
 import TocDrawerButton from './components/TocDrawerButton'
@@ -55,6 +56,9 @@ const LayoutBase = props => {
   const isArticleSlugPage = router.pathname === '/[prefix]/[slug]'
   const isEpisodesPage = router.route === '/episodes' || router.route === '/episodes/page/[page]'
   const isCategoryPage = router.pathname === '/category/[category]' || router.pathname === '/category/[category]/page/[page]'
+  const isCollectionPage =
+    router.pathname === '/collection/[collection]' ||
+    router.pathname === '/collection/[collection]/page/[page]'
 
   const hexoArticleRouteLoading = siteConfig('HEXO_ARTICLE_ROUTE_LOADING', true, CONFIG)
   const showArticleSwitchPlaceholder = hexoArticleRouteLoading && isArticleSlugPage && onLoading
@@ -93,6 +97,15 @@ const LayoutBase = props => {
       }
     : null
 
+  const collectionHeroPost = isCollectionPage
+    ? {
+        type: 'Page',
+        title: '合集',
+        pageCover: props?.siteInfo?.pageCover,
+        pageIcon: null
+      }
+    : null
+
   const headerSlot =
     post?.type === 'Post' ? (
       <PostHero {...props} />
@@ -102,6 +115,8 @@ const LayoutBase = props => {
       <PageHero post={episodesHeroPost} siteInfo={props.siteInfo} />
     ) : categoryHeroPost ? (
       <PageHero post={categoryHeroPost} siteInfo={props.siteInfo} />
+    ) : collectionHeroPost ? (
+      <PageHero post={collectionHeroPost} siteInfo={props.siteInfo} />
     ) : router.route === '/' && siteConfig('HEXO_HOME_BANNER_ENABLE', null, CONFIG) ? (
       <Hero {...props} />
     ) : null
@@ -122,7 +137,8 @@ const LayoutBase = props => {
   )
 
   const searchModal = useRef(null)
-  const hasPageHero = !!post || isEpisodesPage || isCategoryPage
+  const hasPageHero =
+    !!post || isEpisodesPage || isCategoryPage || isCollectionPage
   const mainTopPadding = hasPageHero ? 'pt-0' : isHomeWithHero ? 'pt-8' : 'pt-24'
 
   return (
@@ -162,6 +178,9 @@ const LayoutIndex = props => <LayoutPostList {...props} />
 const LayoutPostList = props => {
   const router = useRouter()
   const isHomePage = router.route === '/'
+  const isCollectionPage =
+    router.pathname === '/collection/[collection]' ||
+    router.pathname === '/collection/[collection]/page/[page]'
   const { posts = [], siteInfo } = props
 
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
@@ -204,7 +223,11 @@ const LayoutPostList = props => {
 
   return (
     <div>
-      <SlotBar {...props} />
+      {isCollectionPage ? (
+        <CollectionBar collection={props.collection} />
+      ) : (
+        <SlotBar {...props} />
+      )}
       {siteConfig('POST_LIST_STYLE') === 'page' ? <BlogPostListPage {...props} /> : <BlogPostListScroll {...props} />}
     </div>
   )
