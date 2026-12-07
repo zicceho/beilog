@@ -56,7 +56,7 @@ export default function CategoryPostList(props) {
       <div className='px-4 mb-5'>
         <nav
           aria-label='栏目内容类型'
-          className='flex items-center gap-7 overflow-x-auto whitespace-nowrap'
+          className='flex w-full items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-200/80 dark:border-gray-700/80'
         >
           <Link
             href={allHref}
@@ -68,7 +68,7 @@ export default function CategoryPostList(props) {
             </span>
 
             {!isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-60' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-70' />
             )}
           </Link>
 
@@ -82,7 +82,7 @@ export default function CategoryPostList(props) {
             </span>
 
             {isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-60' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-70' />
             )}
           </Link>
         </nav>
