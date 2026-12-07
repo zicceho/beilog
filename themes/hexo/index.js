@@ -89,7 +89,14 @@ const LayoutBase = props => {
       }
     : null
 
-  const categoryHeroPost = null
+  const categoryHeroPost = isCategoryPage
+    ? {
+        type: 'Page',
+        title: '栏目',
+        pageCover: props?.siteInfo?.pageCover,
+        pageIcon: null
+      }
+    : null
 
   const collectionHeroPost = isCollectionPage
     ? {
