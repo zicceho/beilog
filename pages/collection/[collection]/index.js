@@ -10,14 +10,7 @@ import {
 
 export default function Collection(props) {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
-
-  return (
-    <DynamicLayout
-      theme={theme}
-      layoutName='LayoutPostList'
-      {...props}
-    />
-  )
+  return <DynamicLayout theme={theme} layoutName='LayoutPostList' {...props} />
 }
 
 export async function getStaticProps({
@@ -32,14 +25,8 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  const canonicalSlug = getCollectionSlug(
-    collection,
-    props.NOTION_CONFIG
-  )
-
-  const incomingSlug = decodeURIComponent(
-    String(collectionParam || '')
-  )
+  const canonicalSlug = getCollectionSlug(collection, props.NOTION_CONFIG)
+  const incomingSlug = decodeURIComponent(String(collectionParam || ''))
 
   if (incomingSlug !== canonicalSlug) {
     return {
@@ -50,45 +37,37 @@ export async function getStaticProps({
     }
   }
 
-  // 只展示已发布的 Post，合集为单选字段，使用严格字符串匹配
-  props.posts = (props.allPages || [])
-    .filter(
-      page =>
-        page &&
-        page.type === 'Post' &&
-        page.status === 'Published' &&
-        page.collection === collection
-    )
-    .sort((a, b) => {
-      const dateA = new Date(a.date?.start_date || a.date || 0).getTime()
-      const dateB = new Date(b.date?.start_date || b.date || 0).getTime()
-      return dateB - dateA
-    })
+  props.posts = (props.allPages || []).filter(
+    page =>
+      page?.type === 'Post' &&
+      page?.status === 'Published' &&
+      page?.collection === collection
+  )
+
+  props.posts.sort((a, b) => {
+    const dateA = new Date(a?.date?.start_date || a?.date || 0).getTime()
+    const dateB = new Date(b?.date?.start_date || b?.date || 0).getTime()
+    return dateB - dateA
+  })
 
   props.postCount = props.posts.length
 
-  const postListStyle = siteConfig(
+  const POST_LIST_STYLE = siteConfig(
     'POST_LIST_STYLE',
     'page',
     props.NOTION_CONFIG
   )
 
-  if (postListStyle === 'page') {
-    const postsPerPage = siteConfig(
-      'POSTS_PER_PAGE',
-      12,
-      props.NOTION_CONFIG
+  if (POST_LIST_STYLE === 'page') {
+    props.posts = props.posts.slice(
+      0,
+      siteConfig('POSTS_PER_PAGE', 12, props.NOTION_CONFIG)
     )
-
-    props.posts = props.posts.slice(0, postsPerPage)
   }
 
   delete props.allPages
 
-  props = {
-    ...props,
-    collection
-  }
+  props = { ...props, collection }
 
   return {
     props,
