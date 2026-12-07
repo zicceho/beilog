@@ -4,6 +4,54 @@ import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { getCategoryUrl } from '@/lib/utils/category'
 
+// 栏目专属图标：使用内联 SVG，不增加第三方依赖
+function CategoryIcon({ type, className = 'w-5 h-5' }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round'
+  }
+
+  const paths = {
+    Letters: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="m4 7 8 6 8-6" />
+      </>
+    ),
+    Musings: (
+      <>
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 0 1 10.5 8H12" />
+        <path d="M15 3.5 16.2 6l2.8 1.2-2.8 1.2L15 11l-1.2-2.6L11 7.2 13.8 6 15 3.5Z" />
+      </>
+    ),
+    Talks: (
+      <>
+        <path d="M5 3h5l2 7-3 2a15 15 0 0 0 6 6l2-3 7 2v5c-10 1-20-9-19-19Z" />
+      </>
+    ),
+    Encores: (
+      <>
+        <path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z" />
+        <path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z" />
+      </>
+    )
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      {...common}
+    >
+      {paths[type] || paths.Encores}
+    </svg>
+  )
+}
+
 /**
  * 博客列表上方嵌入条
  * @param {*} props
@@ -42,21 +90,25 @@ export default function SlotBar(props) {
     {
       id: 'Letters',
       name: '展信安',
+      icon: 'Letters',
       aliases: ['Letters', '展信安']
     },
     {
       id: 'Musings',
       name: '碎碎念',
+      icon: 'Musings',
       aliases: ['Musings', '碎碎念']
     },
     {
       id: 'Talks',
       name: '慢漫聊',
+      icon: 'Talks',
       aliases: ['Talks', '慢漫聊']
     },
     {
       id: 'Encores',
       name: '特别场',
+      icon: 'Encores',
       aliases: ['Encores', '特别场']
     }
   ]
@@ -205,9 +257,18 @@ export default function SlotBar(props) {
         <div className='flex items-center justify-between gap-3'>
           <div className='min-w-0'>
             <div className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
-              <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
-                {currentName}
-              </h1>
+              <div className='flex items-center gap-2'>
+                {activeTab && (
+                  <CategoryIcon
+                    type={activeTab.icon}
+                    className='w-5 h-5 shrink-0 text-[var(--theme-color)]'
+                  />
+                )}
+
+                <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
+                  {currentName}
+                </h1>
+              </div>
 
               <span className='text-xs text-gray-400 dark:text-gray-500'>
                 {currentCount} 期节目
@@ -243,7 +304,13 @@ export default function SlotBar(props) {
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                     }`}
                   >
-                    <span>{tab.name}</span>
+                    <span className='flex items-center gap-2'>
+                      <CategoryIcon
+                        type={tab.icon}
+                        className='w-4 h-4 shrink-0 text-[var(--theme-color)]'
+                      />
+                      {tab.name}
+                    </span>
 
                     <span className='text-xs text-gray-400 dark:text-gray-500'>
                       {tab.count}
