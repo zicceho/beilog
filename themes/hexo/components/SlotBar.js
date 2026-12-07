@@ -19,6 +19,7 @@ export default function SlotBar(props) {
   } = props
 
   const [imgFailed, setImgFailed] = useState(false)
+  const [introExpanded, setIntroExpanded] = useState(false)
   const { NOTION_CONFIG } = useGlobal()
 
   // 分类简介映射表
@@ -195,53 +196,96 @@ export default function SlotBar(props) {
       introMap[category] ||
       (activeTab ? introMap[activeTab.id] : '')
 
-    return (
-      <div className={`px-4 py-1 ${introText ? 'mb-6' : 'mb-2'}`}>
-        {/* 分类切换 Tab 栏：保留原有暖琥珀样式 */}
-        <div className="flex flex-wrap gap-3 mb-4">
-          {categoryTabs.map(tab => {
-            const isActive = activeTab?.id === tab.id
+    const currentName = activeTab?.name || category
+    const currentCount = activeTab?.count ?? 0
 
-            return (
-              <SmartLink
-                key={tab.id}
-                href={getCategoryUrl(tab.categoryName, NOTION_CONFIG)}
-                passHref
-                className={`flex items-center gap-1.5 px-4 py-2 text-sm rounded-xl backdrop-blur-md transition-all duration-300 cursor-pointer whitespace-nowrap hover:-translate-y-0.5 text-white/95 ${
-                  isActive ? 'font-medium hover:brightness-105' : 'bg-white/[0.06] hover:bg-[#C87A38]/20'
-                }`}
-                style={
-                  isActive
-                    ? {
-                        background: 'linear-gradient(180deg, #D68744 0%, #B86828 100%)',
-                        border: '1px solid rgba(110, 48, 12, 0.45)',
-                        boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 8px 20px -6px rgba(200, 122, 56, 0.45)'
-                      }
-                    : {
-                        border: '1px solid rgba(200, 122, 56, 0.48)',
-                        boxShadow:
-                          'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px -4px rgba(0, 0, 0, 0.22)'
-                      }
-                }
-              >
-                <i className={`${isActive ? 'far fa-folder-open' : 'far fa-folder'} text-xs`} />
-                <span>{tab.name}</span>
-                <span className={`text-[11px] ${isActive ? 'opacity-85' : 'opacity-75'}`}>
-                  ({tab.count})
-                </span>
-              </SmartLink>
-            )
-          })}
+    return (
+      <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
+        {/* 当前栏目身份 */}
+        <div className='flex items-center justify-between gap-3'>
+          <div className='min-w-0'>
+            <div className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
+              <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
+                {currentName}
+              </h1>
+
+              <span className='text-xs text-gray-400 dark:text-gray-500'>
+                {currentCount} 期节目
+              </span>
+            </div>
+          </div>
+
+          {/* 栏目切换菜单 */}
+          <details className='relative shrink-0'>
+            <summary
+              className='list-none inline-flex items-center gap-1.5 cursor-pointer select-none rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] transition-colors'
+              style={{ listStyle: 'none' }}
+            >
+              切换栏目
+              <i className='fas fa-chevron-down text-[10px]' />
+            </summary>
+
+            <div className='absolute right-0 top-full mt-2 z-50 min-w-[190px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
+              {categoryTabs.map(tab => {
+                const isActive = activeTab?.id === tab.id
+
+                return (
+                  <SmartLink
+                    key={tab.id}
+                    href={getCategoryUrl(
+                      tab.categoryName,
+                      NOTION_CONFIG
+                    )}
+                    passHref
+                    className={`flex items-center justify-between gap-4 px-4 py-3 text-sm transition-colors ${
+                      isActive
+                        ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    }`}
+                  >
+                    <span>{tab.name}</span>
+
+                    <span className='text-xs text-gray-400 dark:text-gray-500'>
+                      {tab.count}
+                    </span>
+                  </SmartLink>
+                )
+              })}
+            </div>
+          </details>
         </div>
 
-        {/* 简介文字 */}
+        {/* 当前栏目简介 */}
         {introText && (
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed break-words">
-            {introText}
-          </p>
+          <div className='mt-3'>
+            <p
+              className='text-sm leading-relaxed text-gray-500 dark:text-gray-400 break-words'
+              style={
+                introExpanded
+                  ? undefined
+                  : {
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden'
+                    }
+              }
+            >
+              {introText}
+            </p>
+
+            {introText.length > 60 && (
+              <button
+                type='button'
+                onClick={() => setIntroExpanded(value => !value)}
+                className='mt-1 text-xs text-[var(--theme-color)] hover:opacity-75 transition-opacity'
+              >
+                {introExpanded ? '收起' : '展开'}
+              </button>
+            )}
+          </div>
         )}
-      </div>
+      </section>
     )
   }
 
