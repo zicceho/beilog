@@ -1,4 +1,6 @@
+
 import { useState } from 'react'
+import Link from 'next/link'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
@@ -29,7 +31,18 @@ function CategoryIcon({ type, className = 'w-5 h-5' }) {
     ),
     Talks: (
       <>
-        <path d="M5 3h5l2 7-3 2a15 15 0 0 0 6 6l2-3 7 2v5c-10 1-20-9-19-19Z" />
+        {/* 左侧香槟杯：向中间倾斜 */}
+        <path d="m3.2 3.5 7.1 1.8-1.5 5.2a2.9 2.9 0 0 1-3.5 2.1 2.9 2.9 0 0 1-2.1-3.5l1.5-5.2Z" />
+        <path d="m6.8 12.5-1.8 6.7M3.2 21h5.2" />
+
+        {/* 右侧香槟杯：与左杯碰杯 */}
+        <path d="m20.8 3.5-7.1 1.8 1.5 5.2a2.9 2.9 0 0 0 3.5 2.1 2.9 2.9 0 0 0 2.1-3.5l-1.5-5.2Z" />
+        <path d="m17.2 12.5 1.8 6.7M15.6 21h5.2" />
+
+        {/* 气泡 */}
+        <circle cx="8" cy="2.5" r=".65" />
+        <circle cx="15.8" cy="2" r=".55" />
+        <circle cx="12" cy="1.5" r=".4" />
       </>
     ),
     Encores: (
@@ -118,7 +131,7 @@ export default function SlotBar(props) {
     ? categoryOptions
     : []
 
-  // 恢复原逻辑：优先取 categories 的统计数据，没有则取 categoryOptions
+  // 优先使用 categories 中的统计数据，没有则回退到 categoryOptions
   const categoryCountSource = Array.isArray(categories) && categories.length > 0
     ? categories
     : Array.isArray(categoryOptions)
@@ -163,8 +176,7 @@ export default function SlotBar(props) {
         existsInNotion: Boolean(matchedOption)
       }
     })
-    // 特别场必须真实存在于 Notion 分类选项中才显示。
-    // 避免分类尚未配置时，点击进入不存在的静态分类页面。
+    // 特别场必须真实存在于 Notion 分类选项中才显示
     .filter(tab => tab.id !== 'Encores' || tab.existsInNotion)
 
   // Notion 颜色映射
@@ -252,48 +264,54 @@ export default function SlotBar(props) {
 
     return (
       <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
-        {/* 当前栏目身份 */}
-        <div className='flex items-center justify-between gap-3'>
-          <div className='min-w-0'>
-            <div className='flex flex-wrap items-baseline gap-x-2 gap-y-1'>
-              <div className='flex items-center gap-2'>
-                {activeTab && (
-                  <CategoryIcon
-                    type={activeTab.icon}
-                    className='w-5 h-5 shrink-0 text-[var(--theme-color)]'
-                  />
-                )}
+        {/* 当前栏目名称与切换入口 */}
+        <div className='flex items-center flex-wrap gap-x-3 gap-y-2'>
+          <div className='flex min-w-0 items-center gap-2'>
+            {activeTab && (
+              <CategoryIcon
+                type={activeTab.icon}
+                className='w-5 h-5 shrink-0 text-[var(--theme-color)]'
+              />
+            )}
 
-                <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
-                  {currentName}
-                </h1>
-              </div>
-            </div>
+            <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
+              {currentName}
+            </h1>
           </div>
 
-          {/* 栏目切换菜单 */}
+          {/* 轻量栏目切换菜单 */}
           <details className='relative shrink-0'>
             <summary
-              className='list-none inline-flex items-center gap-1.5 cursor-pointer select-none rounded-lg border border-gray-200 dark:border-gray-700 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] transition-colors'
+              className='list-none inline-flex items-center gap-1 cursor-pointer select-none py-1 text-xs text-gray-400 dark:text-gray-500 hover:text-[var(--theme-color)] transition-colors'
               style={{ listStyle: 'none' }}
             >
-              切换栏目
-              <i className='fas fa-chevron-down text-[10px]' />
+              切换
+              <svg
+                viewBox='0 0 12 12'
+                className='w-3 h-3'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='1.5'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+                aria-hidden='true'
+              >
+                <path d='m3 4.5 3 3 3-3' />
+              </svg>
             </summary>
 
-            <div className='absolute right-0 top-full mt-2 z-50 min-w-[190px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
+            <div className='absolute left-0 top-full mt-2 z-50 min-w-[170px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
               {categoryTabs.map(tab => {
                 const isActive = activeTab?.id === tab.id
 
                 return (
-                  <SmartLink
+                  <Link
                     key={tab.id}
                     href={getCategoryUrl(
                       tab.categoryName,
                       NOTION_CONFIG
                     )}
-                    passHref
-                    className={`flex items-center justify-between gap-4 px-4 py-3 text-sm transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-3 py-2.5 text-sm transition-colors ${
                       isActive
                         ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -307,10 +325,10 @@ export default function SlotBar(props) {
                       {tab.name}
                     </span>
 
-                    <span className='text-xs text-gray-400 dark:text-gray-500'>
+                    <span className='text-xs text-gray-400 dark:text-gray-500 tabular-nums'>
                       {tab.count}
                     </span>
-                  </SmartLink>
+                  </Link>
                 )
               })}
             </div>
