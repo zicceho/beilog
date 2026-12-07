@@ -1,5 +1,6 @@
+
 import { useRouter } from 'next/router'
-import SmartLink from '@/components/SmartLink'
+import Link from 'next/link'
 import { siteConfig } from '@/lib/config'
 import BlogPostCard from './BlogPostCard'
 import BlogPostListPage from './BlogPostListPage'
@@ -41,10 +42,10 @@ export default function CategoryPostList(props) {
   const featuredHref = `${allHref}?view=featured`
 
   const activeClass =
-    'relative pb-3 text-sm font-medium text-[var(--theme-color)]'
+    'relative inline-flex items-center py-2 text-sm font-medium text-[var(--theme-color)]'
 
   const inactiveClass =
-    'relative pb-3 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
+    'relative inline-flex items-center py-2 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
 
   return (
     <div>
@@ -55,9 +56,9 @@ export default function CategoryPostList(props) {
       <div className='px-4 mb-5'>
         <nav
           aria-label='栏目内容类型'
-          className='flex items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-200 dark:border-gray-800'
+          className='flex items-center gap-7 overflow-x-auto whitespace-nowrap'
         >
-          <SmartLink
+          <Link
             href={allHref}
             className={isFeaturedView ? inactiveClass : activeClass}
           >
@@ -67,11 +68,11 @@ export default function CategoryPostList(props) {
             </span>
 
             {!isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-[var(--theme-color)]' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-60' />
             )}
-          </SmartLink>
+          </Link>
 
-          <SmartLink
+          <Link
             href={featuredHref}
             className={isFeaturedView ? activeClass : inactiveClass}
           >
@@ -81,9 +82,9 @@ export default function CategoryPostList(props) {
             </span>
 
             {isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-[var(--theme-color)]' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-60' />
             )}
-          </SmartLink>
+          </Link>
         </nav>
       </div>
 
