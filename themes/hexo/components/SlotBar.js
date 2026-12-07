@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
@@ -81,6 +81,7 @@ export default function SlotBar(props) {
 
   const [imgFailed, setImgFailed] = useState(false)
   const [introExpanded, setIntroExpanded] = useState(false)
+  const categoryMenuRef = useRef(null)
   const { NOTION_CONFIG } = useGlobal()
 
   // 分类简介映射表
@@ -279,8 +280,11 @@ export default function SlotBar(props) {
             </h1>
           </div>
 
-          {/* 轻量栏目切换菜单 */}
-          <details className='relative shrink-0'>
+          {/* 轻量栏目切换菜单：选择栏目后自动关闭 */}
+          <details
+            ref={categoryMenuRef}
+            className='relative shrink-0'
+          >
             <summary
               className='list-none inline-flex items-center gap-1 cursor-pointer select-none py-1 text-xs text-gray-400 dark:text-gray-500 hover:text-[var(--theme-color)] transition-colors'
               style={{ listStyle: 'none' }}
@@ -300,7 +304,7 @@ export default function SlotBar(props) {
               </svg>
             </summary>
 
-            <div className='absolute left-0 top-full mt-2 z-50 min-w-[170px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
+            <div className='absolute left-0 top-full mt-2 z-50 min-w-[150px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
               {categoryTabs.map(tab => {
                 const isActive = activeTab?.id === tab.id
 
@@ -311,7 +315,12 @@ export default function SlotBar(props) {
                       tab.categoryName,
                       NOTION_CONFIG
                     )}
-                    className={`flex items-center justify-between gap-2 px-3 py-2.5 text-sm transition-colors ${
+                    onClick={() => {
+                      if (categoryMenuRef.current) {
+                        categoryMenuRef.current.open = false
+                      }
+                    }}
+                    className={`flex items-center justify-start gap-1.5 px-3 py-2.5 text-sm transition-colors ${
                       isActive
                         ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
