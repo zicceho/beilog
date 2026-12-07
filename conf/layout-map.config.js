@@ -11,6 +11,8 @@ module.exports = {
     '/page/[page]': 'LayoutPostList',
     '/category/[category]': 'LayoutPostList',
     '/category/[category]/page/[page]': 'LayoutPostList',
+    '/collection/[collection]': 'LayoutPostList',
+    '/collection/[collection]/page/[page]': 'LayoutPostList',
     '/tag/[tag]': 'LayoutPostList',
     '/tag/[tag]/page/[page]': 'LayoutPostList',
     '/search': 'LayoutSearch',
