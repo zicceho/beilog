@@ -135,7 +135,7 @@ const EpisodesPage = props => {
         {topicOptions.map(item => {
           const selected = selectedKeyword === item.name
           return (
-            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}>
+            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] leading-none transition-colors ${selected ? activeClass : inactiveClass}`}>
               <span aria-hidden='true' className='font-semibold'>#</span>
               <span>{item.name}</span>
             </button>
