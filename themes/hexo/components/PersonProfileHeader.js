@@ -35,21 +35,21 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
         borderColor: 'var(--hexo-color-border)'
       }}>
       <div className='flex items-center gap-4 md:gap-5'>
-        <div className='relative h-20 w-20 shrink-0 md:h-22 md:w-22'>
+        <div className='relative h-20 w-20 shrink-0 md:h-24 md:w-22'>
           {showImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={avatarSrc}
               alt={person.name}
               onError={() => setImgFailed(true)}
-              className='h-20 w-20 rounded-full object-cover md:h-22 md:w-22'
+              className='h-20 w-20 rounded-full object-cover md:h-24 md:w-22'
               style={{
                 border: '1px solid rgba(200, 122, 56, 0.48)',
                 boxShadow: '0 0 12px rgba(200, 122, 56, 0.22)'
               }}
             />
           ) : (
-            <div className='flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold text-white md:h-22 md:w-22'
+            <div className='flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold text-white md:h-24 md:w-22'
               style={{
                 backgroundColor: 'var(--theme-color)',
                 border: '1px solid rgba(200, 122, 56, 0.48)',
