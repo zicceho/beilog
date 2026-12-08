@@ -7,7 +7,7 @@ import { getCategoryUrl } from '@/lib/utils/category'
 import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import SmartLink from '@/components/SmartLink'
 
-const SUMMARY_MAX = 58
+const SUMMARY_MAX = 42
 const truncateSummary = text => {
   if (!text) return ''
   const clean = text.replace(/\s+/g, ' ').trim()
@@ -46,9 +46,9 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
   )].slice(0, 3)
 
   return (
-    <article className={`flex flex-col justify-between lg:p-6 p-4 lg:px-8 px-6 ${showPageCover && !showPreview ? 'md:w-[62%] w-full md:max-h-60' : 'w-full'}`}>
-      <div>
-        <header>
+    <article className={`flex min-h-0 flex-col justify-between md:h-full lg:p-6 p-4 lg:px-8 px-6 ${showPageCover && !showPreview ? 'md:w-[62%] w-full md:max-h-60' : 'w-full'}`}>
+      <div className='flex min-h-0 flex-1 flex-col'>
+        <header className='shrink-0'>
           <h2>
             <SmartLink href={post?.href} passHref className={`line-clamp-2 replace cursor-pointer text-2xl ${showPreview ? 'text-center' : ''} leading-tight font-bold text-gray-600 dark:text-gray-100 hover:text-indigo-700 dark:hover:text-indigo-400`}>
               {(normalizedFeaturedType === 'pinned' || normalizedFeaturedType === '置顶') && (
@@ -106,7 +106,7 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
           </div>
         </header>
         {(!showPreview || showSummary) && !post.results && (
-          <main className='line-clamp-2 replace my-3 text-gray-700 dark:text-gray-300 text-md font-normal'>{truncateSummary(post.summary)}</main>
+          <main className='line-clamp-2 replace my-2 text-gray-700 dark:text-gray-300 text-md font-normal'>{truncateSummary(post.summary)}</main>
         )}
         {post.results && (
           <p className='line-clamp-2 mt-4 text-gray-700 dark:text-gray-300 text-sm font-light'>
@@ -117,13 +117,13 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
       </div>
 
       {visibleKeywords.length > 0 && (
-        <div className='mt-2 flex flex-wrap items-center justify-end gap-1.5'>
+        <div className='mt-auto shrink-0 pt-2 flex flex-wrap items-center justify-end gap-1.5'>
           {visibleKeywords.map(keyword => (
             <SmartLink
               key={keyword}
               href={`/episodes?keyword=${encodeURIComponent(getEpisodeKeywordSlug(keyword, NOTION_CONFIG))}`}
               passHref
-              className='inline-flex items-center rounded-md border border-[#E7E5E0] bg-[#F2F1EE] px-2 py-1 text-[11px] leading-none text-[#66635E] transition-colors hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] dark:border-[#45433F] dark:bg-[#302F2B] dark:text-[#C9C5BD]'
+              className='inline-flex items-center rounded-md bg-[#F1F0ED] px-2 py-1 text-[11px] leading-none text-[#77736B] transition-colors hover:bg-[#EAE8E3] hover:text-[#514D46] dark:bg-[#302F2B] dark:text-[#C9C5BD] dark:hover:bg-[#3A3833] dark:hover:text-[#E5E1D9]'
             >
               #{keyword}
             </SmartLink>
@@ -133,3 +133,5 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
     </article>
   )
 }
+
+export default BlogPostCardInfo
