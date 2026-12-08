@@ -25,10 +25,6 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
   const visibleGuests = guests.slice(0, 3)
   const extraCount = guests.length - 3
   const episodeNumber = extractEpisodeNumber(post?.slug)
-  const titleLength = String(post?.title || '').replace(/\s+/g, '').length
-  // 卡片正文区在移动端更窄，使用不同阈值判断标题是否大概率换行。
-  const mobileLongTitle = titleLength > 14
-  const desktopLongTitle = titleLength > 21
 
   // Keyword 是 Notion 后台的主题标签字段；人物 tags 仍由上方原有区域展示。
   const keywordValues = Array.isArray(post?.keyword)
