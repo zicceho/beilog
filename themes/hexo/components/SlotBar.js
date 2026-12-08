@@ -298,7 +298,7 @@ export default function SlotBar(props) {
               </svg>
             </summary>
 
-            <div className='absolute left-0 top-full mt-2 z-50 w-max min-w-0 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-lg'>
+            <div className='absolute left-0 top-full mt-2 z-50 flex flex-col sm:flex-row w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-lg'>
               {categoryTabs.map(tab => {
                 const isActive = activeTab?.id === tab.id
 
@@ -314,10 +314,10 @@ export default function SlotBar(props) {
                         categoryMenuRef.current.open = false
                       }
                     }}
-                    className={`inline-flex w-max items-center justify-start gap-1 px-2.5 py-2.5 text-sm whitespace-nowrap transition-colors ${
+                    className={`flex w-full sm:w-max items-center justify-start gap-1 px-2.5 py-2.5 text-sm whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                        : 'text-gray-700 dark:text-gray-300 hover:bg-[#BC6F2C]/[0.06] dark:hover:bg-[#BC6F2C]/[0.12]'
                     }`}
                   >
                     <CategoryIcon
