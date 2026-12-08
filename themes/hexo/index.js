@@ -11,6 +11,7 @@ import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { createContext, useContext, useEffect, useRef } from 'react'
 import ArticleAdjacent from './components/ArticleAdjacent'
+import ArticleCollectionMeta from './components/ArticleCollectionMeta'
 import ArticleCopyright from './components/ArticleCopyright'
 import { ArticleLock } from './components/ArticleLock'
 import ArticleRecommend from './components/ArticleRecommend'
@@ -345,7 +346,7 @@ const LayoutSlug = props => {
             </section>
             <div className={post?.type === 'Post' ? 'mt-8' : ''}><ShareBar post={post} /></div>
             {post?.type === 'Post' && (
-              <><ArticleCopyright {...props} /><ArticleRecommend {...props} /><ArticleAdjacent {...props} /></>
+              <><ArticleCopyright {...props} /><ArticleRecommend {...props} /><ArticleCollectionMeta post={post} collectionProfile={props.collectionProfile} /><ArticleAdjacent {...props} /></>
             )}
           </article>
           {post?.type === 'Post' && (
