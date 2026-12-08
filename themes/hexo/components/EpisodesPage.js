@@ -89,11 +89,11 @@ const getPostFeaturedType = post => {
 }
 
 const EpisodesPage = props => {
-  const { siteInfo, posts = [], allEpisodes = [] } = props
+  const { siteInfo, posts = [], allEpisodes = [], page: staticPage, currentPage: legacyCurrentPage } = props
 
   const router = useRouter()
   const [selectedKeyword, setSelectedKeyword] = useState('')
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useState(Number(legacyCurrentPage || staticPage) || 1)
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
   const topicOptions = TOPICS
   const sourceEpisodes = Array.isArray(allEpisodes) && allEpisodes.length ? allEpisodes : posts
@@ -111,7 +111,8 @@ const EpisodesPage = props => {
   useEffect(() => {
     if (!router.isReady) return
     const keyword = Array.isArray(router.query.keyword) ? router.query.keyword[0] : router.query.keyword
-    const pageNumber = Number(Array.isArray(router.query.page) ? router.query.page[0] : router.query.page) || 1
+    const queryPage = Number(Array.isArray(router.query.page) ? router.query.page[0] : router.query.page)
+    const pageNumber = queryPage || Number(legacyCurrentPage || staticPage) || 1
     setSelectedKeyword(keyword || '')
     setCurrentPage(Math.max(1, pageNumber))
   }, [router.isReady, router.query.keyword, router.query.page])
