@@ -1,8 +1,12 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import {
+  cleanPostSummaries,
+  fetchGlobalAllData
+} from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
 import { fetchFriends } from '@/lib/utils/friends'
+import { getFeaturedPostType } from '@/lib/utils/featuredPost'
 
 const Tag = props => {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
@@ -14,22 +18,45 @@ export async function getStaticProps({ params: { tag, page }, locale }) {
   const props = await fetchGlobalAllData({ from, locale })
   props.friends = await fetchFriends()
 
-  // 过滤状态、标签
-  props.posts = props.allPages
-    ?.filter(page => page.type === 'Post' && page.status === 'Published')
-    .filter(post => post && post?.tags && post?.tags.includes(tag))
-  // 处理文章数
-  props.postCount = props.posts.length
-  const POSTS_PER_PAGE = siteConfig('POSTS_PER_PAGE', 12, props?.NOTION_CONFIG)
-  // 处理分页
-  props.posts = props.posts.slice(
+  const tagPosts = (props.allPages || [])
+    .filter(
+      post =>
+        post &&
+        post.type === 'Post' &&
+        post.status === 'Published' &&
+        post.tags &&
+        post.tags.includes(tag)
+    )
+
+  const featuredPosts = tagPosts
+    .map(post => ({
+      ...post,
+      featuredType: getFeaturedPostType(post)
+    }))
+    .filter(
+      post =>
+        post.featuredType === 'pinned' ||
+        post.featuredType === 'featured'
+    )
+
+  props.featuredPosts = cleanPostSummaries(featuredPosts)
+  props.featuredPostCount = featuredPosts.length
+  props.postCount = tagPosts.length
+
+  const POSTS_PER_PAGE = siteConfig(
+    'POSTS_PER_PAGE',
+    12,
+    props.NOTION_CONFIG
+  )
+  props.posts = tagPosts.slice(
     POSTS_PER_PAGE * (page - 1),
     POSTS_PER_PAGE * page
   )
 
   props.tag = tag
-  props.page = page
+  props.page = Number(page) || 1
   delete props.allPages
+
   return {
     props,
     revalidate: process.env.EXPORT
@@ -47,14 +74,17 @@ export async function getStaticPaths() {
   const { tagOptions, allPages, NOTION_CONFIG } = await fetchGlobalAllData({ from })
   const paths = []
   tagOptions?.forEach(tag => {
-    // 过滤状态类型
-    const tagPosts = allPages
-      ?.filter(page => page.type === 'Post' && page.status === 'Published')
-      .filter(post => post && post?.tags && post?.tags.includes(tag.name))
-    // 处理文章页数
-    const postCount = tagPosts.length
+    const tagPosts = (allPages || [])
+      .filter(
+        page =>
+          page.type === 'Post' &&
+          page.status === 'Published' &&
+          page.tags &&
+          page.tags.includes(tag.name)
+      )
     const totalPages = Math.ceil(
-      postCount / siteConfig('POSTS_PER_PAGE', null, NOTION_CONFIG)
+      tagPosts.length /
+        siteConfig('POSTS_PER_PAGE', null, NOTION_CONFIG)
     )
     if (totalPages > 1) {
       for (let i = 1; i <= totalPages; i++) {
@@ -63,7 +93,7 @@ export async function getStaticPaths() {
     }
   })
   return {
-    paths: paths,
+    paths,
     fallback: true
   }
 }
