@@ -29,7 +29,7 @@ export default function PageHero({ post, siteInfo }) {
         </div>
       )}
 
-      <header className={`relative z-10 flex h-full w-full items-center ${isEpisodesHero ? 'pt-0' : 'pt-8 md:pt-10'}`}>
+      <header id='article-header-cover' className={`relative z-10 flex h-full w-full items-center ${isEpisodesHero ? 'pt-0' : 'pt-8 md:pt-10'}`}>
         <div className='w-full px-4 md:px-8 lg:px-24'>
           <div className='mx-auto flex w-full justify-center lg:space-x-4'>
             <div className='w-full max-w-4xl md:pl-5'>
