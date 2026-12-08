@@ -31,15 +31,10 @@ function CategoryIcon({ type, className = 'w-5 h-5' }) {
     ),
     Talks: (
       <>
-        {/* 左侧香槟杯：向中间倾斜 */}
         <path d="m3.2 3.5 7.1 1.8-1.5 5.2a2.9 2.9 0 0 1-3.5 2.1 2.9 2.9 0 0 1-2.1-3.5l1.5-5.2Z" />
         <path d="m6.8 12.5-1.8 6.7M3.2 21h5.2" />
-
-        {/* 右侧香槟杯：与左杯碰杯 */}
         <path d="m20.8 3.5-7.1 1.8 1.5 5.2a2.9 2.9 0 0 0 3.5 2.1 2.9 2.9 0 0 0 2.1-3.5l-1.5-5.2Z" />
         <path d="m17.2 12.5 1.8 6.7M15.6 21h5.2" />
-
-        {/* 气泡 */}
         <circle cx="8" cy="2.5" r=".65" />
         <circle cx="15.8" cy="2" r=".55" />
         <circle cx="12" cy="1.5" r=".4" />
@@ -55,9 +50,9 @@ function CategoryIcon({ type, className = 'w-5 h-5' }) {
 
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox='0 0 24 24'
       className={className}
-      aria-hidden="true"
+      aria-hidden='true'
       {...common}
     >
       {paths[type] || paths.Encores}
@@ -67,8 +62,6 @@ function CategoryIcon({ type, className = 'w-5 h-5' }) {
 
 /**
  * 博客列表上方嵌入条
- * @param {*} props
- * @returns
  */
 export default function SlotBar(props) {
   const {
@@ -127,23 +120,23 @@ export default function SlotBar(props) {
     }
   ]
 
-  // 兼容 Notion 分类选项（用于获取真实分类名）
+  // 兼容 Notion 分类选项
   const optionList = Array.isArray(categoryOptions)
     ? categoryOptions
     : []
 
-  // 优先使用 categories 中的统计数据，没有则回退到 categoryOptions
-  const categoryCountSource = Array.isArray(categories) && categories.length > 0
-    ? categories
-    : Array.isArray(categoryOptions)
-      ? categoryOptions
-      : []
+  // 优先使用 categories 中的统计数据
+  const categoryCountSource =
+    Array.isArray(categories) && categories.length > 0
+      ? categories
+      : Array.isArray(categoryOptions)
+        ? categoryOptions
+        : []
 
   const categoryTabs = categoryDefinitions
     .map(tab => {
       const aliases = tab.aliases.map(normalizeCategoryName)
 
-      // 从 Notion 分类选项中找到真实分类名称
       const matchedOption = optionList.find(option => {
         const optionName =
           typeof option === 'string'
@@ -153,12 +146,10 @@ export default function SlotBar(props) {
         return aliases.includes(normalizeCategoryName(optionName))
       })
 
-      // 从统一的数据源中匹配分类数量
       const matchedCategory = categoryCountSource.find(item =>
         aliases.includes(normalizeCategoryName(item?.name))
       )
 
-      // 优先使用 Notion 中真实存在的分类名称
       const categoryName = matchedOption
         ? typeof matchedOption === 'string'
           ? matchedOption
@@ -177,7 +168,6 @@ export default function SlotBar(props) {
         existsInNotion: Boolean(matchedOption)
       }
     })
-    // 特别场必须真实存在于 Notion 分类选项中才显示
     .filter(tab => tab.id !== 'Encores' || tab.existsInNotion)
 
   // Notion 颜色映射
@@ -208,36 +198,38 @@ export default function SlotBar(props) {
     }
 
     return (
-      <div className="px-3 py-2 mb-3">
+      <div className='px-3 py-2 mb-3'>
         <SmartLink
           key={tag}
           href={`/tag/${encodeURIComponent(tag)}`}
           passHref
-          className="inline-flex items-center gap-3 group cursor-pointer rounded-xl py-1 px-1.5 transition-colors duration-200"
+          className='inline-flex items-center gap-3 group cursor-pointer rounded-xl py-1 px-1.5 transition-colors duration-200'
         >
-          {/* 36px 圆形头像 + 极细暗金琥珀微光边框 */}
           {showImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={avatarSrc}
               alt={tag}
               onError={() => setImgFailed(true)}
               style={avatarFrameStyle}
-              className="w-9 h-9 rounded-full object-cover flex-shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className='w-9 h-9 rounded-full object-cover flex-shrink-0 transition-transform duration-300 group-hover:scale-105'
             />
           ) : (
             <div
-              className="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold text-white select-none transition-transform duration-300 group-hover:scale-105"
-              style={{ backgroundColor: 'var(--theme-color)', ...avatarFrameStyle }}
+              className='w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold text-white select-none transition-transform duration-300 group-hover:scale-105'
+              style={{
+                backgroundColor: 'var(--theme-color)',
+                ...avatarFrameStyle
+              }}
             >
               {String(tag).charAt(0)}
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-medium tracking-wide text-gray-800 dark:text-gray-100 group-hover:text-[var(--theme-color)] transition-colors">
+          <div className='flex items-center gap-2'>
+            <span className='text-xl font-medium tracking-wide text-gray-800 dark:text-gray-100 group-hover:text-[var(--theme-color)] transition-colors'>
               {tag}
             </span>
+
             {title && (
               <span className={`text-xs px-2 py-0.5 rounded-md font-normal ${titleColor}`}>
                 {title}
@@ -247,7 +239,9 @@ export default function SlotBar(props) {
         </SmartLink>
       </div>
     )
-  } else if (category) {
+  }
+
+  if (category) {
     const currentCategory = normalizeCategoryName(category)
 
     const activeTab = categoryTabs.find(tab =>
@@ -275,18 +269,18 @@ export default function SlotBar(props) {
               />
             )}
 
-            <h1 className='text-2xl font-semibold tracking-wide text-gray-800 dark:text-gray-100'>
+            <h1 className='text-2xl font-semibold tracking-wide text-gray-900 dark:text-gray-100'>
               {currentName}
             </h1>
           </div>
 
-          {/* 轻量栏目切换菜单：选择栏目后自动关闭 */}
+          {/* 栏目切换菜单 */}
           <details
             ref={categoryMenuRef}
             className='relative shrink-0'
           >
             <summary
-              className='list-none inline-flex items-center gap-1 cursor-pointer select-none py-1 text-xs text-gray-400 dark:text-gray-500 hover:text-[var(--theme-color)] transition-colors'
+              className='list-none inline-flex items-center gap-1 cursor-pointer select-none py-1 text-xs text-gray-600 dark:text-gray-300 hover:text-[var(--theme-color)] transition-colors'
               style={{ listStyle: 'none' }}
             >
               切换
@@ -304,7 +298,7 @@ export default function SlotBar(props) {
               </svg>
             </summary>
 
-            <div className='absolute left-0 top-full mt-2 z-50 min-w-[150px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-xl'>
+            <div className='absolute left-0 top-full mt-2 z-50 w-max min-w-[108px] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-lg'>
               {categoryTabs.map(tab => {
                 const isActive = activeTab?.id === tab.id
 
@@ -320,21 +314,20 @@ export default function SlotBar(props) {
                         categoryMenuRef.current.open = false
                       }
                     }}
-                    className={`flex items-center justify-start gap-1.5 px-3 py-2.5 text-sm transition-colors ${
+                    className={`inline-flex w-full items-center justify-start gap-1.5 px-3 py-2.5 text-sm whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                     }`}
                   >
-                    <span className='flex items-center gap-2'>
-                      <CategoryIcon
-                        type={tab.icon}
-                        className='w-4 h-4 shrink-0 text-[var(--theme-color)]'
-                      />
-                      {tab.name}
-                    </span>
+                    <CategoryIcon
+                      type={tab.icon}
+                      className='w-4 h-4 shrink-0 text-[var(--theme-color)]'
+                    />
 
-                    <span className='text-xs text-gray-400 dark:text-gray-500 tabular-nums'>
+                    <span>{tab.name}</span>
+
+                    <span className='ml-0.5 text-xs text-gray-500 dark:text-gray-400 tabular-nums'>
                       {tab.count}
                     </span>
                   </Link>
@@ -348,7 +341,7 @@ export default function SlotBar(props) {
         {introText && (
           <div className='mt-3'>
             <p
-              className='text-sm leading-relaxed text-gray-500 dark:text-gray-400 break-words'
+              className='text-sm leading-relaxed text-gray-600 dark:text-gray-300 break-words'
               style={
                 introExpanded
                   ? undefined
