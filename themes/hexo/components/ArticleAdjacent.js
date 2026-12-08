@@ -12,7 +12,7 @@ export default function ArticleAdjacent ({ prev, next }) {
     return <></>
   }
   return (
-    <section className='pt-8 text-gray-800 items-center text-xs md:text-sm flex justify-between m-1 '>
+    <section className='mx-5 flex items-center justify-between pt-8 text-xs text-gray-800 md:mx-1 md:text-sm'>
       <SmartLink
         href={`/${prev.slug}`}
         passHref
