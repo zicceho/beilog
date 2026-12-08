@@ -9,6 +9,7 @@ import BlogPostCard from './BlogPostCard'
 import CollectionBar from './CollectionBar'
 import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import CONFIG from '../config'
+import { EPISODE_KEYWORD_TAG_CLASS } from '@/lib/utils/episodeKeywordTag'
 
 /**
  * 合集档案配置
@@ -87,11 +88,14 @@ export default function CollectionPostList(props) {
     COLLECTION_PROFILES[currentCollection] || null
 
   const collectionDescription =
-    profileConfig?.description ||
     collectionProfile?.summary ||
+    profileConfig?.description ||
     ''
 
-  const collectionTags = profileConfig?.tags || []
+  const collectionTags =
+    Array.isArray(collectionProfile?.tags) && collectionProfile.tags.length > 0
+      ? collectionProfile.tags
+      : profileConfig?.tags || []
 
   const coverImage = collectionProfile?.pageCover || ''
 
@@ -216,7 +220,7 @@ export default function CollectionPostList(props) {
                     href={`/episodes?keyword=${encodeURIComponent(
                       getEpisodeKeywordSlug(tag, props.NOTION_CONFIG)
                     )}`}
-                    className='inline-flex items-center rounded-full border border-[#E7E5E0] bg-[#F2F1EE] px-2.5 py-1.5 text-[11px] sm:text-xs leading-none text-[#66635E] transition-colors hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] dark:border-[#45433F] dark:bg-[#302F2B] dark:text-[#C9C5BD]'
+                    className={EPISODE_KEYWORD_TAG_CLASS}
                   >
                     #{tag}
                   </Link>

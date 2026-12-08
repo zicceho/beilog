@@ -6,6 +6,7 @@ import { useGlobal } from '@/lib/global'
 import { getCategoryUrl } from '@/lib/utils/category'
 import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import SmartLink from '@/components/SmartLink'
+import { EPISODE_KEYWORD_TAG_CLASS } from '@/lib/utils/episodeKeywordTag'
 
 const extractEpisodeNumber = slug => {
   if (!slug) return ''
@@ -24,10 +25,6 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
   const visibleGuests = guests.slice(0, 3)
   const extraCount = guests.length - 3
   const episodeNumber = extractEpisodeNumber(post?.slug)
-  const titleLength = String(post?.title || '').replace(/\s+/g, '').length
-  // 卡片正文区在移动端更窄，使用不同阈值判断标题是否大概率换行。
-  const mobileLongTitle = titleLength > 14
-  const desktopLongTitle = titleLength > 21
 
   // Keyword 是 Notion 后台的主题标签字段；人物 tags 仍由上方原有区域展示。
   const keywordValues = Array.isArray(post?.keyword)
@@ -121,7 +118,7 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
               key={keyword}
               href={`/episodes?keyword=${encodeURIComponent(getEpisodeKeywordSlug(keyword, NOTION_CONFIG))}`}
               passHref
-              className='inline-flex items-center rounded-md bg-[#F1F0ED] px-2 py-1 text-[11px] leading-none text-[#77736B] transition-colors hover:bg-[#EAE8E3] hover:text-[#514D46] dark:bg-[#1B2432] dark:text-[#9AA7B8] dark:hover:bg-[#222F40] dark:hover:text-[#C0CAD7]'
+              className={EPISODE_KEYWORD_TAG_CLASS}
             >
               #{keyword}
             </SmartLink>

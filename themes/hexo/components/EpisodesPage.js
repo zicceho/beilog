@@ -7,6 +7,7 @@ import BlogPostCard from './BlogPostCard'
 import PaginationNumber from './PaginationNumber'
 import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
 import { getEpisodeKeywordName, getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
+import { EPISODE_KEYWORD_TAG_CLASS } from '@/lib/utils/episodeKeywordTag'
 
 const TOPICS = [
   { name: '亲密关系', english: 'Intimacy' },
@@ -121,20 +122,20 @@ const EpisodesPage = props => {
   const latestIdentity = getPostIdentity(sourceEpisodes[0])
   const isUnfilteredFirstPage = !selectedKeyword && currentPage === 1
 
-  const activeClass = 'text-white bg-[var(--theme-color)] font-medium shadow-sm'
-  const inactiveClass = 'text-gray-600 dark:text-gray-300 hover:text-[var(--theme-color)] hover:bg-black/[0.035] dark:hover:bg-white/[0.06]'
+  const activeClass = 'inline-flex items-center rounded-md bg-[var(--theme-color)] px-2 py-1 text-[11px] leading-none font-medium text-white transition-colors'
+  const inactiveClass = EPISODE_KEYWORD_TAG_CLASS
 
   return (
     <div className='w-full px-2 md:px-0'>
-      <nav aria-label='节目主题筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
-        <button type='button' onClick={() => updateFilter('')} aria-pressed={!selectedKeyword} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedKeyword ? activeClass : inactiveClass}`}>
+      <nav aria-label='节目主题筛选' className='mb-7 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 px-2 sm:px-3'>
+        <button type='button' onClick={() => updateFilter('')} aria-pressed={!selectedKeyword} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-2 py-1 text-[11px] leading-none transition-colors ${!selectedKeyword ? activeClass : inactiveClass}`}>
           {!selectedKeyword && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
           <span>全部</span>
         </button>
         {topicOptions.map(item => {
           const selected = selectedKeyword === item.name
           return (
-            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}>
+            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[11px] leading-none transition-colors ${selected ? activeClass : inactiveClass}`}>
               <span aria-hidden='true' className='font-semibold'>#</span>
               <span>{item.name}</span>
             </button>
