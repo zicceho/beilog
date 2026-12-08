@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { siteConfig } from '@/lib/config'
 import BlogPostListPage from './BlogPostListPage'
 import BlogPostListScroll from './BlogPostListScroll'
 import BlogPostCard from './BlogPostCard'
@@ -87,17 +88,11 @@ export default function CollectionPostList(props) {
   const inactiveClass =
     'relative inline-flex items-center py-2 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
 
-  const listStyle = props.NOTION_CONFIG
-    ? require('@/lib/config').siteConfig(
-        'POST_LIST_STYLE',
-        'page',
-        props.NOTION_CONFIG
-      )
-    : require('@/lib/config').siteConfig(
-        'POST_LIST_STYLE',
-        'page',
-        props.NOTION_CONFIG
-      )
+  const listStyle = siteConfig(
+    'POST_LIST_STYLE',
+    'page',
+    props.NOTION_CONFIG || CONFIG
+  )
 
   const currentCollection = String(collection || '').trim()
   const profileConfig =
