@@ -1,8 +1,12 @@
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import {
+  cleanPostSummaries,
+  fetchGlobalAllData
+} from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
 import { fetchFriends } from '@/lib/utils/friends'
+import { getFeaturedPostType } from '@/lib/utils/featuredPost'
 
 const Tag = props => {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
@@ -14,19 +18,37 @@ export async function getStaticProps({ params: { tag }, locale }) {
   const props = await fetchGlobalAllData({ from, locale })
   props.friends = await fetchFriends()
 
-  props.posts = props.allPages
-    ?.filter(page => page.type === 'Post' && page.status === 'Published')
-    .filter(post => post && post?.tags && post?.tags.includes(tag))
+  const tagPosts = (props.allPages || [])
+    .filter(
+      page =>
+        page.type === 'Post' &&
+        page.status === 'Published' &&
+        page.tags &&
+        page.tags.includes(tag)
+    )
 
-  props.postCount = props.posts.length
+  const featuredPosts = tagPosts
+    .map(post => ({
+      ...post,
+      featuredType: getFeaturedPostType(post)
+    }))
+    .filter(
+      post =>
+        post.featuredType === 'pinned' ||
+        post.featuredType === 'featured'
+    )
+
+  props.featuredPosts = cleanPostSummaries(featuredPosts)
+  props.featuredPostCount = featuredPosts.length
+  props.postCount = tagPosts.length
+  props.posts = tagPosts
 
   const POST_LIST_STYLE = siteConfig(
     'POST_LIST_STYLE',
     'page',
     props?.NOTION_CONFIG
   )
-  if (POST_LIST_STYLE === 'scroll') {
-  } else if (POST_LIST_STYLE === 'page') {
+  if (POST_LIST_STYLE === 'page') {
     props.posts = props.posts?.slice(
       0,
       siteConfig('POSTS_PER_PAGE', 12, props?.NOTION_CONFIG)
@@ -48,14 +70,8 @@ export async function getStaticProps({ params: { tag }, locale }) {
 }
 
 function getTagNames(tags) {
-  if (!Array.isArray(tags)) {
-    return []
-  }
-  const tagNames = []
-  tags.forEach(tag => {
-    tagNames.push(tag.name)
-  })
-  return tagNames
+  if (!Array.isArray(tags)) return []
+  return tags.map(tag => tag.name)
 }
 
 export async function getStaticPaths() {
@@ -64,9 +80,7 @@ export async function getStaticPaths() {
   const tagNames = getTagNames(tagOptions)
 
   return {
-    paths: tagNames.map(tag => ({
-      params: { tag }
-    })),
+    paths: tagNames.map(tag => ({ params: { tag } })),
     fallback: true
   }
 }
