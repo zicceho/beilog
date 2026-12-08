@@ -49,6 +49,23 @@ module.exports = {
 
   // 标签相关
   TAG_SORT_BY_COUNT: true, // 标签是否按照文章数量倒序排列，文章多的标签排在前。
+  // 节目主题筛选的英文 URL 映射；可通过 NEXT_PUBLIC_EPISODE_KEYWORD_MAPPING 环境变量整体覆盖
+  EPISODE_KEYWORD_MAPPING:
+    process.env.NEXT_PUBLIC_EPISODE_KEYWORD_MAPPING ||
+    {
+      '亲密关系': 'Intimacy',
+      '个人成长': 'Growth',
+      '情绪心理': 'Psychology',
+      '家庭代际': 'Family',
+      '人际关系': 'Social',
+      '职场生存': 'Career',
+      '生活方式': 'Lifestyle',
+      '社会议题': 'Society',
+      '书影音综': 'Culture',
+      '特殊经历': 'Experiences',
+      '宠物陪伴': 'Pets',
+      '乡土记忆': 'Roots'
+    },
   IS_TAG_COLOR_DISTINGUISHED:
     process.env.NEXT_PUBLIC_IS_TAG_COLOR_DISTINGUISHED === 'true' || true // 对于名称相同的tag是否区分tag的颜色
 }
