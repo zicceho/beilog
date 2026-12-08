@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
-import Link from 'next/link'
 import { isBrowser } from '@/lib/utils'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
-import { groupEpisodesByMonth } from '@/lib/utils/episodes'
+import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
 
 const TAGS = [
   { name: '亲密关系', icon: 'heart' },
@@ -90,15 +89,7 @@ const getPostFeaturedType = post => {
 }
 
 const EpisodesPage = props => {
-  const {
-    archivePosts = {},
-    page = 1,
-    currentPage,
-    episodesTotalPages = 1,
-    siteInfo,
-    posts = [],
-    allEpisodes = []
-  } = props
+  const { siteInfo, posts = [], allEpisodes = [] } = props
 
   const router = useRouter()
   const [selectedKeyword, setSelectedKeyword] = useState('')
@@ -113,8 +104,8 @@ const EpisodesPage = props => {
       return values.some(value => String(value || '').trim() === selectedKeyword)
     })
   }, [sourceEpisodes, selectedKeyword])
-  const totalPages = Math.max(1, Math.ceil(filteredEpisodes.length / 12))
-  const visibleEpisodes = filteredEpisodes.slice((currentPage - 1) * 12, currentPage * 12)
+  const totalPages = Math.max(1, Math.ceil(filteredEpisodes.length / EPISODES_PER_PAGE))
+  const visibleEpisodes = filteredEpisodes.slice((currentPage - 1) * EPISODES_PER_PAGE, currentPage * EPISODES_PER_PAGE)
   const visibleArchive = groupEpisodesByMonth(visibleEpisodes)
 
   useEffect(() => {
