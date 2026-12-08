@@ -230,7 +230,7 @@ const LayoutPostList = props => {
             />
           ))}
         </div>
-        <div className='mt-8 mb-4 text-center md:text-right md:px-2'>
+        <div className='mt-8 mb-4 text-center md:px-2'>
           <SmartLink
             href='/episodes'
             className='inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-medium text-white rounded-xl transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105'
