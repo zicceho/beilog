@@ -7,14 +7,6 @@ import { getCategoryUrl } from '@/lib/utils/category'
 import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import SmartLink from '@/components/SmartLink'
 
-const SUMMARY_MAX = 42
-const truncateSummary = text => {
-  if (!text) return ''
-  const clean = text.replace(/\s+/g, ' ').trim()
-  if (clean.length <= SUMMARY_MAX) return clean
-  return clean.slice(0, SUMMARY_MAX).trim() + '...'
-}
-
 const extractEpisodeNumber = slug => {
   if (!slug) return ''
   const match = String(slug).match(/(\d+)(?!.*\d)/)
@@ -32,6 +24,10 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
   const visibleGuests = guests.slice(0, 3)
   const extraCount = guests.length - 3
   const episodeNumber = extractEpisodeNumber(post?.slug)
+  const titleLength = String(post?.title || '').replace(/\s+/g, '').length
+  // 卡片正文区在移动端更窄，使用不同阈值判断标题是否大概率换行。
+  const mobileLongTitle = titleLength > 14
+  const desktopLongTitle = titleLength > 21
 
   // Keyword 是 Notion 后台的主题标签字段；人物 tags 仍由上方原有区域展示。
   const keywordValues = Array.isArray(post?.keyword)
@@ -105,8 +101,15 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
             <TwikooCommentCount className='ml-2 hover:text-indigo-700 dark:hover:text-indigo-400' post={post} />
           </div>
         </header>
-        {(!showPreview || showSummary) && !post.results && (
-          <main className='line-clamp-2 replace my-2 text-gray-700 dark:text-gray-300 text-md font-normal'>{truncateSummary(post.summary)}</main>
+        {(!showPreview || showSummary) && !post.results && post.summary && (
+          <>
+            <main className={`my-2 shrink-0 text-gray-700 dark:text-gray-300 text-md font-normal leading-6 md:hidden ${mobileLongTitle ? 'line-clamp-1' : 'line-clamp-2'}`}>
+              {post.summary}
+            </main>
+            <main className={`my-2 hidden shrink-0 text-gray-700 dark:text-gray-300 text-md font-normal leading-6 md:block ${desktopLongTitle ? 'line-clamp-1' : 'line-clamp-2'}`}>
+              {post.summary}
+            </main>
+          </>
         )}
         {post.results && (
           <p className='line-clamp-2 mt-4 text-gray-700 dark:text-gray-300 text-sm font-light'>
