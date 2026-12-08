@@ -43,7 +43,7 @@ export default function PageHero({ post, siteInfo }) {
         className={`relative z-10 flex h-full w-full items-center pt-8 md:pt-10 ${isPlainArchiveHero ? 'justify-center text-center' : ''}`}
       >
         <div className={`w-full px-4 md:px-8 lg:px-24 ${isPlainArchiveHero ? 'flex justify-center' : ''}`}>
-          <div className={`mx-auto flex w-full max-w-4xl ${isPlainArchiveHero ? 'justify-center' : 'justify-center lg:space-x-4'}`}>
+          <div className={`mx-auto flex w-full ${isPlainArchiveHero ? 'max-w-4xl justify-center' : 'justify-center lg:space-x-4'}`}>
             <div className={`w-full ${isPlainArchiveHero ? 'max-w-none' : 'max-w-4xl md:pl-5'}`}>
               <div className={`mx-auto w-full ${isPlainArchiveHero ? 'max-w-none text-center' : 'max-w-[92%] text-left md:mx-0 md:max-w-none md:pl-5'}`}>
                 <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl font-bold leading-snug sm:text-4xl md:leading-snug ${isPlainArchiveHero ? 'justify-center text-gray-900 dark:text-gray-100' : 'text-white shadow-text-md'}`}>
