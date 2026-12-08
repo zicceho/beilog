@@ -102,9 +102,15 @@ const LayoutBase = props => {
   const collectionHeroPost = isCollectionPage
     ? {
         type: 'Page',
-        title: '合集',
-        pageCover: props?.siteInfo?.pageCover,
-        pageIcon: null
+        title:
+          props?.collectionProfile?.title ||
+          props?.collection ||
+          '合集',
+        pageCover:
+          props?.collectionProfile?.pageCover ||
+          props?.siteInfo?.pageCover,
+        pageIcon: null,
+        isCollectionHero: true
       }
     : null
 
@@ -118,7 +124,12 @@ const LayoutBase = props => {
     ) : categoryHeroPost ? (
       <PageHero post={categoryHeroPost} siteInfo={props.siteInfo} />
     ) : collectionHeroPost ? (
-      <PageHero post={collectionHeroPost} siteInfo={props.siteInfo} />
+      <PageHero
+        post={collectionHeroPost}
+        siteInfo={props.siteInfo}
+        collection={props.collection}
+        collectionOptions={props.collectionOptions}
+      />
     ) : router.route === '/' && siteConfig('HEXO_HOME_BANNER_ENABLE', null, CONFIG) ? (
       <Hero {...props} />
     ) : null
