@@ -1,20 +1,34 @@
 
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import {
+  cleanPostSummaries,
+  fetchGlobalAllData
+} from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
 import {
   getCollectionNameFromSlug,
   getCollectionSlug
 } from '@/lib/utils/collection'
+import { getFeaturedPostType } from '@/lib/utils/featuredPost'
 
 export default function CollectionPage(props) {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
-  return <DynamicLayout theme={theme} layoutName='LayoutPostList' {...props} />
+
+  return (
+    <DynamicLayout
+      theme={theme}
+      layoutName='LayoutPostList'
+      {...props}
+    />
+  )
 }
 
 export async function getStaticProps({
-  params: { collection: collectionParam, page },
+  params: {
+    collection: collectionParam,
+    page
+  },
   locale
 }) {
   const from = 'collection-page-props'
@@ -25,34 +39,65 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  const canonicalSlug = getCollectionSlug(collection, props.NOTION_CONFIG)
-  const incomingSlug = decodeURIComponent(String(collectionParam || ''))
+  const canonicalSlug = getCollectionSlug(
+    collection,
+    props.NOTION_CONFIG
+  )
+
+  const incomingSlug = decodeURIComponent(
+    String(collectionParam || '')
+  )
+
+  const pageNumber = Number(page) || 1
 
   if (incomingSlug !== canonicalSlug) {
     return {
       redirect: {
         destination: `/collection/${encodeURIComponent(
           canonicalSlug
-        )}/page/${page}`,
+        )}/page/${pageNumber}`,
         permanent: true
       }
     }
   }
 
-  props.posts = (props.allPages || []).filter(
-    post =>
-      post?.type === 'Post' &&
-      post?.status === 'Published' &&
-      post?.collection === collection
-  )
+  // 1. 正式节目
+  const collectionPosts = (props.allPages || [])
+    .filter(
+      post =>
+        post?.type === 'Post' &&
+        post?.status === 'Published' &&
+        post?.collection === collection
+    )
+    .sort((a, b) => {
+      const dateA = new Date(
+        a?.date?.start_date || a?.date || 0
+      ).getTime()
 
-  props.posts.sort((a, b) => {
-    const dateA = new Date(a?.date?.start_date || a?.date || 0).getTime()
-    const dateB = new Date(b?.date?.start_date || b?.date || 0).getTime()
-    return dateB - dateA
-  })
+      const dateB = new Date(
+        b?.date?.start_date || b?.date || 0
+      ).getTime()
 
-  props.postCount = props.posts.length
+      return dateB - dateA
+    })
+
+  // 2. 全部精选，独立于当前分页
+  const featuredPosts = collectionPosts
+    .map(post => ({
+      ...post,
+      featuredType: getFeaturedPostType(post)
+    }))
+    .filter(
+      post =>
+        post.featuredType === 'pinned' ||
+        post.featuredType === 'featured'
+    )
+
+  props.featuredPosts = cleanPostSummaries(featuredPosts)
+  props.featuredPostCount = featuredPosts.length
+
+  // 3. 总数与当前页
+  props.postCount = collectionPosts.length
 
   const POSTS_PER_PAGE = siteConfig(
     'POSTS_PER_PAGE',
@@ -60,15 +105,27 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  props.posts = props.posts.slice(
-    POSTS_PER_PAGE * (Number(page) - 1),
-    POSTS_PER_PAGE * Number(page)
+  props.posts = collectionPosts.slice(
+    POSTS_PER_PAGE * (pageNumber - 1),
+    POSTS_PER_PAGE * pageNumber
   )
 
-  delete props.allPages
+  // 4. 当前合集档案
+  const profiles = props.collectionProfiles || []
 
-  props.page = Number(page)
-  props = { ...props, collection, page: Number(page) }
+  props.collectionProfile =
+    profiles.find(
+      profile =>
+        profile?.type !== 'Post' &&
+        profile?.collection === collection &&
+        profile?.slug?.startsWith('collection-profile-')
+    ) || null
+
+  delete props.allPages
+  delete props.collectionProfiles
+
+  props.collection = collection
+  props.page = pageNumber
 
   return {
     props,
@@ -86,7 +143,9 @@ export async function getStaticPaths() {
   const {
     NOTION_CONFIG,
     allPages = []
-  } = await fetchGlobalAllData({ from: 'collection-paths' })
+  } = await fetchGlobalAllData({
+    from: 'collection-paths'
+  })
 
   const mapping = siteConfig(
     'POST_URL_PREFIX_MAPPING_COLLECTION',
@@ -95,7 +154,9 @@ export async function getStaticPaths() {
   )
 
   const collections =
-    mapping && typeof mapping === 'object' && !Array.isArray(mapping)
+    mapping &&
+    typeof mapping === 'object' &&
+    !Array.isArray(mapping)
       ? Object.keys(mapping)
       : []
 
@@ -106,7 +167,9 @@ export async function getStaticPaths() {
   )
 
   const publishedPosts = allPages.filter(
-    post => post?.type === 'Post' && post?.status === 'Published'
+    post =>
+      post?.type === 'Post' &&
+      post?.status === 'Published'
   )
 
   const paths = []
@@ -123,7 +186,10 @@ export async function getStaticPaths() {
     for (let page = 2; page <= totalPages; page++) {
       paths.push({
         params: {
-          collection: getCollectionSlug(collection, NOTION_CONFIG),
+          collection: getCollectionSlug(
+            collection,
+            NOTION_CONFIG
+          ),
           page: String(page)
         }
       })
