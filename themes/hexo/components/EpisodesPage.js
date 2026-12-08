@@ -6,7 +6,7 @@ import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
 
-const TAGS = [
+const TOPICS = [
   { name: '亲密关系', icon: 'heart' },
   { name: '社交关系', icon: 'users' },
   { name: '个人成长', icon: 'sprout' },
@@ -36,7 +36,7 @@ const ICON_PATHS = {
   sun: <><circle cx='12' cy='12' r='4' /><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' /></>
 }
 
-function TagIcon({ name }) {
+function TopicIcon({ name }) {
   return (
     <svg viewBox='0 0 24 24' className='h-4 w-4 shrink-0' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
       {ICON_PATHS[name]}
@@ -95,7 +95,7 @@ const EpisodesPage = props => {
   const [selectedKeyword, setSelectedKeyword] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
-  const topicOptions = TAGS
+  const topicOptions = TOPICS
   const sourceEpisodes = Array.isArray(allEpisodes) && allEpisodes.length ? allEpisodes : posts
   const filteredEpisodes = useMemo(() => {
     if (!selectedKeyword) return sourceEpisodes
@@ -155,7 +155,7 @@ const EpisodesPage = props => {
           const selected = selectedKeyword === item.name
           return (
             <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}>
-              <TagIcon name={item.icon} />
+              <TopicIcon name={item.icon} />
               <span>{item.name}</span>
             </button>
           )
