@@ -30,6 +30,7 @@ import SearchNav from './components/SearchNav'
 import SideRight from './components/SideRight'
 import SlotBar from './components/SlotBar'
 import CategoryPostList from './components/CategoryPostList'
+import CollectionPostList from './components/CollectionPostList'
 import CollectionBar from './components/CollectionBar'
 import TagItemMini from './components/TagItemMini'
 import TocDrawer from './components/TocDrawer'
@@ -231,14 +232,18 @@ const LayoutPostList = props => {
     )
   }
 
+  if (isCollectionPage) {
+    return <CollectionPostList {...props} />
+  }
+
   return (
     <div>
-      {isCollectionPage ? (
-        <CollectionBar collection={props.collection} />
+      <SlotBar {...props} />
+      {siteConfig('POST_LIST_STYLE') === 'page' ? (
+        <BlogPostListPage {...props} />
       ) : (
-        <SlotBar {...props} />
+        <BlogPostListScroll {...props} />
       )}
-      {siteConfig('POST_LIST_STYLE') === 'page' ? <BlogPostListPage {...props} /> : <BlogPostListScroll {...props} />}
     </div>
   )
 }
