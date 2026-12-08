@@ -102,14 +102,9 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
           </div>
         </header>
         {(!showPreview || showSummary) && !post.results && post.summary && (
-          <>
-            <main className={`my-2 shrink-0 text-gray-700 dark:text-gray-300 text-md font-normal leading-6 md:hidden ${mobileLongTitle ? 'line-clamp-1' : 'line-clamp-2'}`}>
-              {post.summary}
-            </main>
-            <main className={`my-2 hidden shrink-0 text-gray-700 dark:text-gray-300 text-md font-normal leading-6 md:block ${desktopLongTitle ? 'line-clamp-1' : 'line-clamp-2'}`}>
-              {post.summary}
-            </main>
-          </>
+          <main className='my-2 min-w-0 shrink-0 text-gray-700 dark:text-gray-300 text-md font-normal leading-6 line-clamp-1'>
+            {post.summary}
+          </main>
         )}
         {post.results && (
           <p className='line-clamp-2 mt-4 text-gray-700 dark:text-gray-300 text-sm font-light'>
