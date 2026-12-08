@@ -1,4 +1,3 @@
-
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
 import {
@@ -80,6 +79,30 @@ export async function getStaticProps({
 
       return dateB - dateA
     })
+
+  // 合集切换菜单：统计所有合集各自的已发布节目数量
+  const collectionMapping = siteConfig(
+    'POST_URL_PREFIX_MAPPING_COLLECTION',
+    {},
+    props.NOTION_CONFIG
+  )
+
+  const collectionNames =
+    collectionMapping &&
+    typeof collectionMapping === 'object' &&
+    !Array.isArray(collectionMapping)
+      ? Object.keys(collectionMapping)
+      : []
+
+  props.collectionOptions = collectionNames.map(name => ({
+    name,
+    count: (props.allPages || []).filter(
+      post =>
+        post?.type === 'Post' &&
+        post?.status === 'Published' &&
+        post?.collection === name
+    ).length
+  }))
 
   // 2. 全部精选，独立于当前分页
   const featuredPosts = collectionPosts
