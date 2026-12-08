@@ -25,7 +25,7 @@ export default function ArticleCollectionMeta({ post, collectionProfile }) {
   if (!hasCollection && visibleKeywords.length === 0) return null
 
   return (
-    <section className='mx-1 mt-8 mb-6 border-y border-gray-100 py-5 dark:border-gray-800'>
+    <section className='mx-5 mt-8 mb-6 border-y border-gray-100 py-5 dark:border-gray-800 md:mx-1'>
       {hasCollection && (
         <SmartLink
           href={getCollectionUrl(collectionName, NOTION_CONFIG)}
