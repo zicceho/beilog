@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { siteConfig } from '@/lib/config'
 
 const NOTION_TITLE_COLORS = {
-  gray: { background: '#e3e2e0', color: '#44403c' },
-  brown: { background: '#eee0da', color: '#64473b' },
-  orange: { background: '#fadec9', color: '#9a4d16' },
-  yellow: { background: '#fbecc1', color: '#89640c' },
-  green: { background: '#dbeddb', color: '#28633b' },
-  blue: { background: '#d3e5ef', color: '#245b78' },
-  purple: { background: '#e8deee', color: '#694c7d' },
-  pink: { background: '#f5e0e9', color: '#994d70' },
-  red: { background: '#fbe4e4', color: '#a33b3b' }
+  default: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
+  gray: 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300',
+  brown: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300',
+  orange: 'bg-orange-100 text-orange-700 dark:bg-orange-900/60 dark:text-orange-300',
+  yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/60 dark:text-yellow-300',
+  green: 'bg-green-100 text-green-700 dark:bg-green-900/60 dark:text-green-300',
+  blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300',
+  purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300',
+  pink: 'bg-pink-100 text-pink-700 dark:bg-pink-900/60 dark:text-pink-300',
+  red: 'bg-red-100 text-red-700 dark:bg-red-900/60 dark:text-red-300'
 }
 
 const PersonProfileHeader = ({ tag, friends = [] }) => {
@@ -26,68 +27,65 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
   const isOnline = person.status === '在馆'
   const isUnknown = person.status === '未知' || !person.status
   const dotColor = isOnline ? '#22c55e' : isUnknown ? '#eab308' : '#9ca3af'
-  const titleStyle = NOTION_TITLE_COLORS[person.color] || NOTION_TITLE_COLORS.gray
+  const titleColorClass =
+    NOTION_TITLE_COLORS[person.color] || NOTION_TITLE_COLORS.gray
 
   return (
-    <section className='mx-2 mb-5 rounded-2xl border px-4 py-5 md:mx-0 md:px-6'
-      style={{
-        background: 'var(--hexo-color-card)',
-        borderColor: 'var(--hexo-color-border)'
-      }}>
-      <div className='flex items-center gap-4 md:gap-5'>
-        <div className='relative h-20 w-20 shrink-0 md:h-24 md:w-22'>
+    <section className='px-4 pt-2 pb-3 mb-3'>
+      <div className='flex items-center gap-4'>
+        <div className='relative h-20 w-20 shrink-0'>
           {showImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={avatarSrc}
               alt={person.name}
               onError={() => setImgFailed(true)}
-              className='h-20 w-20 rounded-full object-cover md:h-24 md:w-22'
+              className='block h-20 w-20 rounded-full object-cover'
               style={{
                 border: '1px solid rgba(200, 122, 56, 0.48)',
-                boxShadow: '0 0 12px rgba(200, 122, 56, 0.22)'
+                boxShadow: '0 0 10px rgba(200, 122, 56, 0.22)'
               }}
             />
           ) : (
-            <div className='flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold text-white md:h-24 md:w-22'
+            <div
+              className='flex h-20 w-20 items-center justify-center rounded-full text-3xl font-bold text-white'
               style={{
                 backgroundColor: 'var(--theme-color)',
                 border: '1px solid rgba(200, 122, 56, 0.48)',
-                boxShadow: '0 0 12px rgba(200, 122, 56, 0.22)'
-              }}>
+                boxShadow: '0 0 10px rgba(200, 122, 56, 0.22)'
+              }}
+            >
               {person.name.charAt(0)}
             </div>
           )}
           <span
-            className='absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2'
+            className='absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2'
             aria-label={person.status || '状态未知'}
             style={{
               backgroundColor: dotColor,
-              borderColor: 'var(--hexo-color-card)'
+              borderColor: 'var(--hexo-color-background, #fff)'
             }}
           />
         </div>
 
         <div className='min-w-0 flex-1'>
           <div className='flex flex-wrap items-center gap-2'>
-            <h1 className='text-xl font-bold leading-tight text-gray-900 dark:text-gray-100 md:text-2xl'>
+            <h1 className='text-xl font-semibold leading-tight tracking-wide text-gray-900 dark:text-gray-100 sm:text-2xl'>
               {person.name}
             </h1>
             {person.title && (
-              <span className='inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium'
-                style={{
-                  backgroundColor: titleStyle.background,
-                  color: titleStyle.color
-                }}>
+              <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${titleColorClass}`}>
                 {person.title}
               </span>
             )}
           </div>
+
           {person.role && (
             <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
               {person.role}
             </p>
           )}
+
           {person.bio && (
             <p className='mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300 line-clamp-2'>
               {person.bio}
@@ -100,19 +98,8 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
             href={person.weibo}
             target='_blank'
             rel='noopener noreferrer'
-            className='ml-auto inline-flex shrink-0 items-center justify-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors hover:text-white'
-            style={{
-              borderColor: 'var(--theme-color)',
-              color: 'var(--theme-color)'
-            }}
-            onMouseEnter={event => {
-              event.currentTarget.style.backgroundColor = 'var(--theme-color)'
-              event.currentTarget.style.color = '#fff'
-            }}
-            onMouseLeave={event => {
-              event.currentTarget.style.backgroundColor = 'transparent'
-              event.currentTarget.style.color = 'var(--theme-color)'
-            }}>
+            className='ml-auto inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--theme-color)] px-3 py-1.5 text-sm font-medium text-[var(--theme-color)] transition-colors hover:bg-[var(--theme-color)] hover:text-white'
+          >
             +关注
           </a>
         )}
