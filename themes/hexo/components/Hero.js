@@ -147,30 +147,14 @@ const Hero = props => {
     >
       {/* 背景层 */}
       <div className='absolute inset-x-0 top-0 -bottom-44 pointer-events-none select-none overflow-hidden'>
-        {/* 1. 白天模式背景 */}
+        {/* 1. 白天模式：沿用暗黑模式的居中暖光，不再铺设深色底层或向两侧发散 */}
         <div
           className='dark:hidden absolute inset-0'
           style={{
-            WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 90%, rgba(0,0,0,0) 100%)',
-            maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.96) 28%, rgba(0,0,0,0.82) 52%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 90%, rgba(0,0,0,0) 100%)'
+            background:
+              'radial-gradient(ellipse 60% 54% at 50% 44%, rgba(200, 122, 56, 0.36) 0%, rgba(200, 122, 56, 0.14) 46%, rgba(200, 122, 56, 0) 80%)'
           }}
-        >
-          <div
-            className='absolute inset-0'
-            style={{
-              background: 'linear-gradient(180deg, #211710 0%, #2C1E14 65%, #382619 100%)'
-            }}
-          />
-          <div
-            className='absolute inset-0'
-            style={{
-              background:
-                'radial-gradient(ellipse 62% 56% at 50% 44%, rgba(216, 132, 60, 0.46) 0%, rgba(200, 122, 56, 0.20) 48%, rgba(33, 23, 16, 0) 82%)'
-            }}
-          />
-        </div>
+        />
 
         {/* 2. 暗黑模式背景 */}
         <div
