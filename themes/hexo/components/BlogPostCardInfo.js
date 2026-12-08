@@ -126,7 +126,7 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
               key={keyword}
               href={`/episodes?keyword=${encodeURIComponent(getEpisodeKeywordSlug(keyword, NOTION_CONFIG))}`}
               passHref
-              className='inline-flex items-center rounded-md bg-[#F1F0ED] px-2 py-1 text-[11px] leading-none text-[#77736B] transition-colors hover:bg-[#EAE8E3] hover:text-[#514D46] dark:bg-[#302F2B] dark:text-[#C9C5BD] dark:hover:bg-[#3A3833] dark:hover:text-[#E5E1D9]'
+              className='inline-flex items-center rounded-md bg-[#F1F0ED] px-2 py-1 text-[11px] leading-none text-[#77736B] transition-colors hover:bg-[#EAE8E3] hover:text-[#514D46] dark:bg-[#1B2432] dark:text-[#9AA7B8] dark:hover:bg-[#222F40] dark:hover:text-[#C0CAD7]'
             >
               #{keyword}
             </SmartLink>
