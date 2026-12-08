@@ -166,15 +166,17 @@ export default function CollectionPostList(props) {
           <div className='w-full min-w-0 flex-1 sm:min-h-[184px] flex flex-col sm:justify-between'>
 
             {/* 名称和切换入口 */}
-            <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-              <h1 className='text-xl sm:text-2xl font-semibold tracking-wide text-gray-900 dark:text-gray-100'>
+            <div className='relative flex items-center justify-center sm:justify-start gap-x-3 gap-y-1'>
+              <h1 className='w-full pr-12 text-center text-xl font-semibold tracking-wide text-gray-900 dark:text-gray-100 sm:w-auto sm:pr-0 sm:text-left sm:text-2xl'>
                 {currentCollection || collectionProfile?.title || '合集'}
               </h1>
 
-              <CollectionBar
-                collection={currentCollection}
-                collectionOptions={collectionOptions}
-              />
+              <div className='absolute right-0 top-1/2 -translate-y-1/2 sm:static sm:translate-y-0'>
+                <CollectionBar
+                  collection={currentCollection}
+                  collectionOptions={collectionOptions}
+                />
+              </div>
             </div>
 
             {/* 简介 */}
