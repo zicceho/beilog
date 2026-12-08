@@ -17,6 +17,25 @@ export default function PageHero({
     return null
   }
 
+  // 仅栏目总入口使用纯色标题区，不加载背景图和羽化遮罩
+  const isCategoryHero =
+    post?.type === 'Page' && post?.title === '栏目'
+
+  if (isCategoryHero) {
+    return (
+      <div
+        id='header'
+        className='relative z-10 w-full px-4 md:px-8 lg:px-24 pt-8 md:pt-10 pb-5'
+      >
+        <div className='w-full max-w-4xl mx-auto'>
+          <h1 className='text-3xl sm:text-4xl font-semibold tracking-wide text-gray-900 dark:text-gray-100'>
+            栏目
+          </h1>
+        </div>
+      </div>
+    )
+  }
+
   const headerImage = post?.pageCover
     ? post.pageCover
     : siteInfo?.pageCover
