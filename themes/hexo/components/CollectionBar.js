@@ -60,7 +60,7 @@ export default function CollectionBar({
         </svg>
       </summary>
 
-      <div className='absolute left-0 top-full mt-2 z-50 flex flex-col sm:flex-row w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-hexo-black-gray shadow-lg'>
+      <div className='absolute right-0 left-auto top-full z-50 mt-2 flex w-max max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-hexo-black-gray sm:left-0 sm:right-auto sm:flex-row'>
         {collectionOptions.map(item => {
           const name = item?.name
 
@@ -79,7 +79,7 @@ export default function CollectionBar({
                   menuRef.current.open = false
                 }
               }}
-              className={`flex w-full sm:w-max items-center justify-start gap-2 px-3 py-2.5 text-sm whitespace-nowrap transition-colors ${
+              className={`flex w-full min-w-0 items-center justify-start gap-2 px-3 py-2.5 text-sm whitespace-normal break-words transition-colors sm:w-max sm:whitespace-nowrap ${
                 isActive
                   ? 'bg-[var(--theme-color)]/10 text-[var(--theme-color)] font-medium'
                   : 'text-gray-700 dark:text-gray-300 hover:bg-[#BC6F2C]/[0.06] dark:hover:bg-[#BC6F2C]/[0.12]'
