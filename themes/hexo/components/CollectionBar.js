@@ -1,16 +1,30 @@
+
 import { useRef } from 'react'
 import Link from 'next/link'
 import { useGlobal } from '@/lib/global'
 import { getCollectionUrl } from '@/lib/utils/collection'
 
+// 所有合集共用同一个图标
+function CollectionIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox='0 0 24 24'
+      className={className}
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.7'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      aria-hidden='true'
+    >
+      <path d='M3.5 7.5h6l2 2h9v8.8a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V7.5Z' />
+      <path d='M3.5 7.5V5.8a1.7 1.7 0 0 1 1.7-1.7h4.6l2 2h5.4' />
+    </svg>
+  )
+}
+
 /**
  * 合集切换菜单
- *
- * 与栏目页切换菜单保持一致：
- * - 手机竖屏：纵向排列
- * - 平板及桌面：横向排列
- * - 当前合集保留高亮
- * - 点击后自动关闭菜单
  */
 export default function CollectionBar({
   collection = '',
@@ -71,6 +85,10 @@ export default function CollectionBar({
                   : 'text-gray-700 dark:text-gray-300 hover:bg-[#BC6F2C]/[0.06] dark:hover:bg-[#BC6F2C]/[0.12]'
               }`}
             >
+              <CollectionIcon
+                className='w-4 h-4 shrink-0 text-[var(--theme-color)]'
+              />
+
               <span>{name}</span>
 
               <span className='text-xs text-gray-500 dark:text-gray-400 tabular-nums'>
