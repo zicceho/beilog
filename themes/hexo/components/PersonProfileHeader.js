@@ -63,7 +63,7 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
             aria-label={person.status || '状态未知'}
             style={{
               backgroundColor: dotColor,
-              borderColor: 'var(--hexo-color-background, #fff)'
+              borderColor: 'var(--hexo-color-card)'
             }}
           />
         </div>
