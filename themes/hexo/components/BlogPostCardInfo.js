@@ -10,14 +10,14 @@ import SmartLink from '@/components/SmartLink'
 const SUMMARY_MAX = 58
 const truncateSummary = text => {
   if (!text) return ''
-  const clean = text.replace(/\\s+/g, ' ').trim()
+  const clean = text.replace(/\s+/g, ' ').trim()
   if (clean.length <= SUMMARY_MAX) return clean
   return clean.slice(0, SUMMARY_MAX).trim() + '...'
 }
 
 const extractEpisodeNumber = slug => {
   if (!slug) return ''
-  const match = String(slug).match(/(\\d+)(?!.*\\d)/)
+  const match = String(slug).match(/(\d+)(?!.*\d)/)
   return match ? match[1] : ''
 }
 
