@@ -26,7 +26,7 @@ export async function getStaticProps({ params: { page }, locale }) {
 
   const allPosts = (props.allPages || []).filter(p => p.type === 'Post' && p.status === 'Published')
   const sortedPosts = sortEpisodes(allPosts)
-  props.allEpisodes = sortedPosts.map(post => ({
+  props.allEpisodes = JSON.parse(JSON.stringify(sortedPosts.map(post => ({
     id: post.id,
     short_id: post.short_id,
     title: post.title,
@@ -57,7 +57,7 @@ export async function getStaticProps({ params: { page }, locale }) {
     wordCount: post.wordCount,
     ext: post.ext,
     audio: post.audio
-  }))
+  }))))
   const pageNumber = Number(page) || 1
   const pagePosts = sortedPosts.slice(EPISODES_PER_PAGE * (pageNumber - 1), EPISODES_PER_PAGE * pageNumber)
 
