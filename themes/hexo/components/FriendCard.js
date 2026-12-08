@@ -3,6 +3,8 @@ import SmartLink from '@/components/SmartLink'
 import { siteConfig } from '@/lib/config'
 
 const FriendCard = ({ member }) => {
+  const isOnline = member.status === '在馆'
+  const isUnknown = member.status === '未知' || !member.status
   const [imgFailed, setImgFailed] = useState(false)
 
   const fallbackAvatar = siteConfig('HOME_BANNER_IMAGE') || ''
@@ -16,7 +18,7 @@ const FriendCard = ({ member }) => {
 
   return (
     <div className='flex flex-col items-center p-2 rounded-xl bg-[var(--hexo-color-card)] transition-all duration-200 hover:shadow-md'>
-      {/* 头像 + 极细暗金琥珀微光边框 */}
+      {/* 头像 + 极细暗金琥珀微光边框 + 状态点 */}
       <SmartLink
         href={`/tag/${encodeURIComponent(member.name)}`}
         className='relative mb-2 cursor-pointer block group'>
@@ -36,6 +38,12 @@ const FriendCard = ({ member }) => {
             {member.name.charAt(0)}
           </div>
         )}
+        <span
+          className='absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border-2 border-[var(--hexo-color-card)]'
+          style={{
+            backgroundColor: isOnline ? '#22c55e' : isUnknown ? '#eab308' : '#9ca3af'
+          }}
+        />
       </SmartLink>
 
       {/* 昵称 */}
