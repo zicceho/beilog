@@ -1,33 +1,62 @@
 import { useEffect } from 'react'
+import Link from 'next/link'
 import { isBrowser } from '@/lib/utils'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import PaginationNumber from './PaginationNumber'
 
+const TAGS = [
+  { name: '亲密关系', icon: 'heart' },
+  { name: '社交关系', icon: 'users' },
+  { name: '个人成长', icon: 'sprout' },
+  { name: '情绪心理', icon: 'brain' },
+  { name: '家庭关系', icon: 'home' },
+  { name: '职场事业', icon: 'briefcase' },
+  { name: '社会议题', icon: 'globe' },
+  { name: '书影音乐', icon: 'book' },
+  { name: '特殊经历', icon: 'sparkles' },
+  { name: '故乡乡土', icon: 'mountain' },
+  { name: '宠物陪伴', icon: 'paw' },
+  { name: '生活方式', icon: 'sun' }
+]
+
+const ICON_PATHS = {
+  heart: <><path d='M20.8 8.8c0 5.2-8.8 10-8.8 10S3.2 14 3.2 8.8A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.4Z' /></>,
+  users: <><circle cx='9' cy='8' r='3' /><path d='M3.5 19v-1.2a5.5 5.5 0 0 1 11 0V19M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V19' /></>,
+  sprout: <><path d='M12 20v-9M12 13c-5.5 0-8-2.5-8-7 5.5 0 8 2.5 8 7ZM12 10c0-4 2.5-6 7-6 0 4-2.5 6-7 6Z' /></>,
+  brain: <><path d='M12 5a3 3 0 0 0-5.8 1.1A3.5 3.5 0 0 0 5 12.5a3.5 3.5 0 0 0 2.8 5.8A3 3 0 0 0 12 19ZM12 5a3 3 0 0 1 5.8 1.1 3.5 3.5 0 0 1 1.2 6.4 3.5 3.5 0 0 1-2.8 5.8A3 3 0 0 1 12 19ZM12 5v14M8 9h2M14 13h2' /></>,
+  home: <><path d='m3 10 9-7 9 7v10h-6v-6H9v6H3Z' /></>,
+  briefcase: <><rect x='3' y='7' width='18' height='13' rx='2' /><path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2' /></>,
+  globe: <><circle cx='12' cy='12' r='9' /><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18' /></>,
+  book: <><path d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21ZM4 5.5v15.5M8 7h8M8 11h8' /></>,
+  sparkles: <><path d='m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 15l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z' /></>,
+  mountain: <><path d='m2 19 7-12 4 6 3-4 6 10H2Z' /><path d='m7 10 2 2 2-2' /></>,
+  paw: <><ellipse cx='12' cy='15.5' rx='5.5' ry='4' /><ellipse cx='5.5' cy='9' rx='1.8' ry='2.4' /><ellipse cx='10' cy='5.5' rx='1.8' ry='2.4' /><ellipse cx='15' cy='5.5' rx='1.8' ry='2.4' /><ellipse cx='18.5' cy='9' rx='1.8' ry='2.4' /></>,
+  sun: <><circle cx='12' cy='12' r='4' /><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' /></>
+}
+
+function TagIcon({ name }) {
+  return (
+    <svg viewBox='0 0 24 24' className='h-4 w-4 shrink-0' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+      {ICON_PATHS[name]}
+    </svg>
+  )
+}
+
 // 获取节目真实发布时间，兼容毫秒时间戳和日期字符串
 const getPublishTimestamp = post => {
-  const candidates = [
-    post?.publishDate,
-    post?.date?.start_date,
-    typeof post?.date === 'string' ? post.date : null,
-    post?.publishDay
-  ]
-
+  const candidates = [post?.publishDate, post?.date?.start_date, typeof post?.date === 'string' ? post.date : null, post?.publishDay]
   for (const value of candidates) {
-    if (value === null || value === undefined || value === '') {
-      continue
-    }
+    if (value === null || value === undefined || value === '') continue
     if (value instanceof Date) {
       const timestamp = value.getTime()
       if (Number.isFinite(timestamp) && timestamp > 0) return timestamp
       continue
     }
-    if (typeof value === 'number' || (typeof value === 'string' && /^\d{9,13}$/.test(value.trim()))) {
+    if (typeof value === 'number' || (typeof value === 'string' && /^\\d{9,13}$/.test(value.trim()))) {
       const numericValue = Number(value)
-      if (Number.isFinite(numericValue) && numericValue > 0) {
-        return numericValue < 100000000000 ? numericValue * 1000 : numericValue
-      }
+      if (Number.isFinite(numericValue) && numericValue > 0) return numericValue < 100000000000 ? numericValue * 1000 : numericValue
     }
     const timestamp = new Date(value).getTime()
     if (Number.isFinite(timestamp) && timestamp > 0) return timestamp
@@ -37,7 +66,6 @@ const getPublishTimestamp = post => {
 
 const getPostIdentity = post => String(post?.slug || post?.id || '')
 
-// ✨ 统一读取节目原始标记，兼容 Featured 和 featuredType
 const getPostFeaturedType = post => {
   const toText = value => {
     if (value === null || value === undefined || value === '') return ''
@@ -49,16 +77,7 @@ const getPostFeaturedType = post => {
     }
     return ''
   }
-
-  const candidates = [
-    post?.Featured,
-    post?.featured,
-    post?.properties?.Featured,
-    post?.ext?.Featured,
-    post?.ext?.featured,
-    post?.featuredType
-  ]
-
+  const candidates = [post?.Featured, post?.featured, post?.properties?.Featured, post?.ext?.Featured, post?.ext?.featured, post?.featuredType]
   for (const candidate of candidates) {
     const value = toText(candidate).trim().toLowerCase()
     if (value.includes('置顶') || value === 'pinned') return 'pinned'
@@ -66,7 +85,6 @@ const getPostFeaturedType = post => {
     if (value.includes('会员') || value === 'member') return 'member'
     if (value === 'latest' || value === '最新') return 'latest'
   }
-
   return null
 }
 
@@ -77,7 +95,9 @@ const EpisodesPage = props => {
     currentPage,
     episodesTotalPages = 1,
     siteInfo,
-    posts = []
+    posts = [],
+    selectedTag = '',
+    episodeTagCounts = {}
   } = props
 
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
@@ -94,75 +114,61 @@ const EpisodesPage = props => {
     }
   }, [])
 
-  // 首页的 page 可能是页面对象，实际数字页码在 currentPage 中。
-  // 后续分页则使用 page 数字。
-  const currentPageNumber =
-    currentPage !== undefined && currentPage !== null
-      ? Number(currentPage)
-      : typeof page === 'number' || typeof page === 'string'
-        ? Number(page)
-        : NaN
-
+  const currentPageNumber = currentPage !== undefined && currentPage !== null
+    ? Number(currentPage)
+    : typeof page === 'number' || typeof page === 'string'
+      ? Number(page)
+      : NaN
   const isFirstPage = currentPageNumber === 1
-
-  // 上游 sortEpisodes 已按发布时间倒序排列。
-  // 第一页 posts[0] 就是当前列表中最新的一期。
-  const latestPost =
-    isFirstPage && Array.isArray(posts) && posts.length > 0
-      ? posts[0]
-      : null
-
+  const latestPost = isFirstPage && Array.isArray(posts) && posts.length > 0 ? posts[0] : null
   const latestIdentity = getPostIdentity(latestPost)
+
+  const activeClass = 'text-[var(--theme-color)] bg-[var(--theme-color)]/[0.08] font-medium'
+  const inactiveClass = 'text-gray-600 dark:text-gray-300 hover:text-[var(--theme-color)] hover:bg-black/[0.035] dark:hover:bg-white/[0.06]'
 
   return (
     <div className='w-full px-2 md:px-0'>
+      <nav aria-label='节目标签筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
+        <Link href='/episodes' aria-current={!selectedTag ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedTag ? activeClass : inactiveClass}`}>
+          {!selectedTag && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
+          <span>全部</span>
+        </Link>
+        {TAGS.map(item => {
+          const selected = selectedTag === item.name
+          return (
+            <Link
+              key={item.name}
+              href={`/episodes/tag/${encodeURIComponent(item.name)}`}
+              aria-current={selected ? 'page' : undefined}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}
+            >
+              <TagIcon name={item.icon} />
+              <span>{item.name}</span>
+              {selected && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
+            </Link>
+          )
+        })}
+      </nav>
+
       {Object.keys(archivePosts).map(month => (
         <section key={month} id={month} className='mb-8'>
-          <div className='text-2xl font-extrabold mb-4 text-gray-700 dark:text-gray-300'>
-            {month}
-          </div>
+          <div className='mb-4 text-2xl font-extrabold text-gray-700 dark:text-gray-300'>{month}</div>
           <div className='space-y-6'>
             {(archivePosts[month] || []).map((post, localIndex) => {
               const identity = getPostIdentity(post)
               const resolvedFeaturedType = getPostFeaturedType(post)
               const originalType = String(resolvedFeaturedType || '').trim().toLowerCase()
-
-              // 先保留节目原有标记
               let displayFeaturedType = resolvedFeaturedType
-
-              // 只在第一页，把标签加给真正最新的普通节目
-              const isLatestPost = Boolean(
-                isFirstPage &&
-                latestPost &&
-                latestIdentity &&
-                identity === latestIdentity
-              )
-
-              if (
-                isLatestPost &&
-                !['pinned', 'featured', 'member'].includes(originalType)
-              ) {
+              const isLatestPost = Boolean(isFirstPage && latestPost && latestIdentity && identity === latestIdentity)
+              if (isLatestPost && !['pinned', 'featured', 'member'].includes(originalType)) {
                 displayFeaturedType = 'latest'
               } else if (originalType === 'latest') {
-                // 清除其余节目上残留的动态“最新”标记
                 displayFeaturedType = null
               }
-
-              const globalIndex = Array.isArray(posts)
-                ? posts.findIndex(item => getPostIdentity(item) === identity)
-                : -1
-
-              const displayPost = {
-                ...post,
-                featuredType: displayFeaturedType
-              }
-
+              const globalIndex = Array.isArray(posts) ? posts.findIndex(item => getPostIdentity(item) === identity) : -1
+              const displayPost = { ...post, featuredType: displayFeaturedType }
               return (
-                <div
-                  key={displayPost.id || displayPost.slug || `${month}-${localIndex}`}
-                  id={String(displayPost.slug || '')}
-                  className='scroll-mt-24'
-                >
+                <div key={displayPost.id || displayPost.slug || `${month}-${localIndex}`} id={String(displayPost.slug || '')} className='scroll-mt-24'>
                   <BlogPostCard
                     index={globalIndex >= 0 ? globalIndex + 1 : localIndex + 1}
                     post={displayPost}
