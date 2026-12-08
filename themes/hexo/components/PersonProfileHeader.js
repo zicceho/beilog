@@ -73,16 +73,16 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
             <h1 className='text-xl font-semibold leading-tight tracking-wide text-gray-900 dark:text-gray-100 sm:text-2xl'>
               {person.name}
             </h1>
-            {person.title && (
+            {person.role && (
               <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${titleColorClass}`}>
-                {person.title}
+                {person.role}
               </span>
             )}
           </div>
 
-          {person.role && (
+          {person.title && (
             <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-              {person.role}
+              {person.title}
             </p>
           )}
 
