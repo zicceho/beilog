@@ -4,6 +4,7 @@ import { isBrowser } from '@/lib/utils'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
+import PaginationNumber from './PaginationNumber'
 import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
 import { getEpisodeKeywordName, getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 
@@ -116,9 +117,9 @@ const EpisodesPage = props => {
     }
   }, [])
 
-  const isFirstPage = currentPage === 1
-  const latestPost = isFirstPage && visibleEpisodes.length > 0 ? visibleEpisodes[0] : null
-  const latestIdentity = getPostIdentity(latestPost)
+  // 「最新」只属于全部节目列表中的全站第一期，不随主题筛选重新计算
+  const latestIdentity = getPostIdentity(sourceEpisodes[0])
+  const isUnfilteredFirstPage = !selectedKeyword && currentPage === 1
 
   const activeClass = 'text-white bg-[var(--theme-color)] font-medium shadow-sm'
   const inactiveClass = 'text-gray-600 dark:text-gray-300 hover:text-[var(--theme-color)] hover:bg-black/[0.035] dark:hover:bg-white/[0.06]'
@@ -149,11 +150,17 @@ const EpisodesPage = props => {
               const resolvedFeaturedType = getPostFeaturedType(post)
               const originalType = String(resolvedFeaturedType || '').trim().toLowerCase()
               let displayFeaturedType = resolvedFeaturedType
-              const isLatestPost = Boolean(isFirstPage && latestPost && latestIdentity && identity === latestIdentity)
+              // 清除数据中旧的 latest 标记，再且仅在全站未筛选列表的第一期上显示
+              if (originalType === 'latest') {
+                displayFeaturedType = null
+              }
+              const isLatestPost = Boolean(
+                isUnfilteredFirstPage &&
+                latestIdentity &&
+                identity === latestIdentity
+              )
               if (isLatestPost && !['pinned', 'featured', 'member'].includes(originalType)) {
                 displayFeaturedType = 'latest'
-              } else if (originalType === 'latest') {
-                displayFeaturedType = null
               }
               const globalIndex = Array.isArray(visibleEpisodes) ? visibleEpisodes.findIndex(item => getPostIdentity(item) === identity) : -1
               const displayPost = { ...post, featuredType: displayFeaturedType }
@@ -174,11 +181,12 @@ const EpisodesPage = props => {
       ))}
       {filteredEpisodes.length === 0 && <div className='py-12 text-center text-sm text-gray-500'>这个主题下暂时还没有节目</div>}
       {totalPages > 1 && (
-        <div className='mt-10 mb-5 flex justify-center items-center gap-3 py-3'>
-          <button type='button' disabled={currentPage <= 1} onClick={() => updateFilter(selectedKeyword, currentPage - 1)} className='px-3 py-1 text-sm disabled:opacity-30'>上一页</button>
-          <span className='text-sm text-gray-500'>{currentPage} / {totalPages}</span>
-          <button type='button' disabled={currentPage >= totalPages} onClick={() => updateFilter(selectedKeyword, currentPage + 1)} className='px-3 py-1 text-sm disabled:opacity-30'>下一页</button>
-        </div>
+        <PaginationNumber
+          page={currentPage}
+          totalPage={totalPages}
+          queryMode
+          keyword={selectedKeyword ? getEpisodeKeywordSlug(selectedKeyword, CONFIG) : ''}
+        />
       )}
     </div>
   )

@@ -8,7 +8,7 @@ import { useRouter } from 'next/router'
  * @returns {JSX.Element}
  * @constructor
  */
-const PaginationNumber = ({ page, totalPage }) => {
+const PaginationNumber = ({ page, totalPage, queryMode = false, keyword = '' }) => {
   const router = useRouter()
   const currentPage = Number(page) || 1
   const totalPages = Number(totalPage) || 1
@@ -19,20 +19,30 @@ const PaginationNumber = ({ page, totalPage }) => {
     .replace(/\/page\/[1-9]\d*/, '')
     .replace(/\/$/, '')
     .replace('.html', '')
-  const pages = generatePages(pagePrefix, currentPage, totalPages)
+  const pages = generatePages(pagePrefix, currentPage, totalPages, queryMode, keyword)
 
   return (
     <div className='mt-10 mb-5 flex justify-center items-end font-medium text-indigo-400 duration-500 py-3 space-x-2'>
       {/* 上一页 */}
       {showPrev ? (
         <SmartLink
-          href={{
-            pathname:
-              currentPage === 2
-                ? `${pagePrefix}/`
-                : `${pagePrefix}/page/${currentPage - 1}`,
-            query: router.query.s ? { s: router.query.s } : {}
-          }}
+          href={
+            queryMode
+              ? {
+                  pathname: '/episodes',
+                  query: {
+                    ...(keyword ? { keyword } : {}),
+                    ...(currentPage - 1 > 1 ? { page: String(currentPage - 1) } : {})
+                  }
+                }
+              : {
+                  pathname:
+                    currentPage === 2
+                      ? `${pagePrefix}/`
+                      : `${pagePrefix}/page/${currentPage - 1}`,
+                  query: router.query.s ? { s: router.query.s } : {}
+                }
+          }
           rel='prev'
           className='pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold'>
           <i className='fas fa-angle-left' />
@@ -46,10 +56,20 @@ const PaginationNumber = ({ page, totalPage }) => {
       {/* 下一页 */}
       {showNext ? (
         <SmartLink
-          href={{
-            pathname: `${pagePrefix}/page/${currentPage + 1}`,
-            query: router.query.s ? { s: router.query.s } : {}
-          }}
+          href={
+            queryMode
+              ? {
+                  pathname: '/episodes',
+                  query: {
+                    ...(keyword ? { keyword } : {}),
+                    page: String(currentPage + 1)
+                  }
+                }
+              : {
+                  pathname: `${pagePrefix}/page/${currentPage + 1}`,
+                  query: router.query.s ? { s: router.query.s } : {}
+                }
+          }
           rel='next'
           className='pb-0.5 hover:bg-indigo-400 hover:text-white w-6 text-center cursor-pointer duration-200 hover:font-bold'>
           <i className='fas fa-angle-right' />
@@ -68,11 +88,23 @@ const PaginationNumber = ({ page, totalPage }) => {
  * @param {*} pagePrefix 路径前缀
  * @returns
  */
-function getPageElement(page, currentPage, pagePrefix) {
+function getPageElement(page, currentPage, pagePrefix, queryMode = false, keyword = '') {
   const selected = Number(page) === Number(currentPage)
   return (
     <SmartLink
-      href={page === 1 ? `${pagePrefix}/` : `${pagePrefix}/page/${page}`}
+      href={
+        queryMode
+          ? {
+              pathname: '/episodes',
+              query: {
+                ...(keyword ? { keyword } : {}),
+                ...(Number(page) > 1 ? { page: String(page) } : {})
+              }
+            }
+          : page === 1
+            ? `${pagePrefix}/`
+            : `${pagePrefix}/page/${page}`
+      }
       key={page}
       passHref
       className={`${
@@ -88,15 +120,15 @@ function getPageElement(page, currentPage, pagePrefix) {
   )
 }
 
-function generatePages(pagePrefix, currentPage, totalPage) {
+function generatePages(pagePrefix, currentPage, totalPage, queryMode = false, keyword = '') {
   const pages = []
   const groupCount = 7 // 最多显示页签数
   if (totalPage <= groupCount) {
     for (let i = 1; i <= totalPage; i++) {
-      pages.push(getPageElement(i, currentPage, pagePrefix))
+      pages.push(getPageElement(i, currentPage, pagePrefix, queryMode, keyword))
     }
   } else {
-    pages.push(getPageElement(1, currentPage, pagePrefix))
+    pages.push(getPageElement(1, currentPage, pagePrefix, queryMode, keyword))
     const dynamicGroupCount = groupCount - 2
     let startPage = currentPage - 2
     if (startPage <= 1) {
@@ -111,7 +143,7 @@ function generatePages(pagePrefix, currentPage, totalPage) {
 
     for (let i = 0; i < dynamicGroupCount; i++) {
       if (startPage + i < totalPage) {
-        pages.push(getPageElement(startPage + i, currentPage, pagePrefix))
+        pages.push(getPageElement(startPage + i, currentPage, pagePrefix, queryMode, keyword))
       }
     }
 
@@ -119,7 +151,7 @@ function generatePages(pagePrefix, currentPage, totalPage) {
       pages.push(<div key={-2}>... </div>)
     }
 
-    pages.push(getPageElement(totalPage, currentPage, pagePrefix))
+    pages.push(getPageElement(totalPage, currentPage, pagePrefix, queryMode, keyword))
   }
   return pages
 }
