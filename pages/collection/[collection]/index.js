@@ -1,16 +1,27 @@
 
 import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
-import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
+import {
+  cleanPostSummaries,
+  fetchGlobalAllData
+} from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
 import {
   getCollectionNameFromSlug,
   getCollectionSlug
 } from '@/lib/utils/collection'
+import { getFeaturedPostType } from '@/lib/utils/featuredPost'
 
 export default function Collection(props) {
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
-  return <DynamicLayout theme={theme} layoutName='LayoutPostList' {...props} />
+
+  return (
+    <DynamicLayout
+      theme={theme}
+      layoutName='LayoutPostList'
+      {...props}
+    />
+  )
 }
 
 export async function getStaticProps({
@@ -25,8 +36,14 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
-  const canonicalSlug = getCollectionSlug(collection, props.NOTION_CONFIG)
-  const incomingSlug = decodeURIComponent(String(collectionParam || ''))
+  const canonicalSlug = getCollectionSlug(
+    collection,
+    props.NOTION_CONFIG
+  )
+
+  const incomingSlug = decodeURIComponent(
+    String(collectionParam || '')
+  )
 
   if (incomingSlug !== canonicalSlug) {
     return {
@@ -37,20 +54,46 @@ export async function getStaticProps({
     }
   }
 
-  props.posts = (props.allPages || []).filter(
-    page =>
-      page?.type === 'Post' &&
-      page?.status === 'Published' &&
-      page?.collection === collection
-  )
+  // 1. 正式节目：仅 Published Post
+  const collectionPosts = (props.allPages || [])
+    .filter(
+      post =>
+        post?.type === 'Post' &&
+        post?.status === 'Published' &&
+        post?.collection === collection
+    )
+    .sort((a, b) => {
+      const dateA = new Date(
+        a?.date?.start_date || a?.date || 0
+      ).getTime()
 
-  props.posts.sort((a, b) => {
-    const dateA = new Date(a?.date?.start_date || a?.date || 0).getTime()
-    const dateB = new Date(b?.date?.start_date || b?.date || 0).getTime()
-    return dateB - dateA
-  })
+      const dateB = new Date(
+        b?.date?.start_date || b?.date || 0
+      ).getTime()
 
-  props.postCount = props.posts.length
+      return dateB - dateA
+    })
+
+  // 2. 精选：从全部已发布节目中筛选，不受分页影响
+  const featuredPosts = collectionPosts
+    .map(post => ({
+      ...post,
+      featuredType: getFeaturedPostType(post)
+    }))
+    .filter(
+      post =>
+        post.featuredType === 'pinned' ||
+        post.featuredType === 'featured'
+    )
+
+  props.featuredPosts = cleanPostSummaries(featuredPosts)
+  props.featuredPostCount = featuredPosts.length
+
+  // 3. 全部节目数量
+  props.postCount = collectionPosts.length
+
+  // 4. 全部节目列表
+  props.posts = collectionPosts
 
   const POST_LIST_STYLE = siteConfig(
     'POST_LIST_STYLE',
@@ -58,16 +101,33 @@ export async function getStaticProps({
     props.NOTION_CONFIG
   )
 
+  // 5. 保留原有分页 / 滚动模式
   if (POST_LIST_STYLE === 'page') {
-    props.posts = props.posts.slice(
-      0,
-      siteConfig('POSTS_PER_PAGE', 12, props.NOTION_CONFIG)
+    const POSTS_PER_PAGE = siteConfig(
+      'POSTS_PER_PAGE',
+      12,
+      props.NOTION_CONFIG
     )
+
+    props.posts = collectionPosts.slice(0, POSTS_PER_PAGE)
   }
 
-  delete props.allPages
+  // 6. 单独读取当前合集档案
+  const profiles = props.collectionProfiles || []
 
-  props = { ...props, collection }
+  props.collectionProfile =
+    profiles.find(
+      profile =>
+        profile?.type !== 'Post' &&
+        profile?.collection === collection &&
+        profile?.slug?.startsWith('collection-profile-')
+    ) || null
+
+  // 不向浏览器传递全站数据
+  delete props.allPages
+  delete props.collectionProfiles
+
+  props.collection = collection
 
   return {
     props,
@@ -93,14 +153,19 @@ export async function getStaticPaths() {
   )
 
   const collections =
-    mapping && typeof mapping === 'object' && !Array.isArray(mapping)
+    mapping &&
+    typeof mapping === 'object' &&
+    !Array.isArray(mapping)
       ? Object.keys(mapping)
       : []
 
   return {
     paths: collections.map(collection => ({
       params: {
-        collection: getCollectionSlug(collection, NOTION_CONFIG)
+        collection: getCollectionSlug(
+          collection,
+          NOTION_CONFIG
+        )
       }
     })),
     fallback: false
