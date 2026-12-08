@@ -12,7 +12,7 @@ export default function PageHero({ post, siteInfo }) {
 
   const headerImage = post?.pageCover ? post.pageCover : siteInfo?.pageCover
   const heading = isCollectionHero ? '合集' : post.title || post.name
-  const heroHeight = isEpisodesHero ? 'h-[76px] md:h-[88px]' : 'h-40 md:h-[220px]'
+  const heroHeight = isEpisodesHero ? 'h-[116px] md:h-[128px]' : 'h-40 md:h-[220px]'
 
   return (
     <div id='header' className={`relative z-10 mb-2 w-full ${heroHeight} md:flex-shrink-0`}>
@@ -29,7 +29,7 @@ export default function PageHero({ post, siteInfo }) {
         </div>
       )}
 
-      <header id='article-header-cover' className={`relative z-10 flex h-full w-full items-center ${isEpisodesHero ? 'pt-0' : 'pt-8 md:pt-10'}`}>
+      <header id='article-header-cover' className={`relative z-10 flex h-full w-full items-center ${isEpisodesHero ? 'pt-12 md:pt-14' : 'pt-8 md:pt-10'}`}>
         <div className='w-full px-4 md:px-8 lg:px-24'>
           <div className='mx-auto flex w-full justify-center lg:space-x-4'>
             <div className='w-full max-w-4xl md:pl-5'>
