@@ -40,6 +40,7 @@ import NotionAudioEnhancer from './components/NotionAudioEnhancer'
 import GlobalAudioPlayer from './components/GlobalAudioPlayer'
 import EpisodesPage from './components/EpisodesPage'
 import FriendsPage from './components/FriendsPage'
+import PersonProfileHeader from './components/PersonProfileHeader'
 import TimestampLinker from './components/TimestampLinker'
 import MarkdownArticle from './components/MarkdownArticle'
 import CONFIG from './config'
@@ -197,6 +198,9 @@ const LayoutPostList = props => {
   const isCategoryPage =
     router.pathname === '/category/[category]' ||
     router.pathname === '/category/[category]/page/[page]'
+  const isTagPage =
+    router.pathname === '/tag/[tag]' ||
+    router.pathname === '/tag/[tag]/page/[page]'
   const { posts = [], siteInfo } = props
 
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
@@ -249,6 +253,7 @@ const LayoutPostList = props => {
 
   return (
     <div>
+      {isTagPage && <PersonProfileHeader tag={props.tag} friends={props.friends || []} />}
       <SlotBar {...props} />
       {siteConfig('POST_LIST_STYLE') === 'page' ? (
         <BlogPostListPage {...props} />
