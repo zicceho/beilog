@@ -49,47 +49,6 @@ const SmartLink = ({ href, children, ...rest }) => {
 
   const isExternal = urlString.startsWith('http') && !urlString.startsWith(LINK)
 
-  const getPersistedQuery = () => {
-    if (typeof window === 'undefined') return {}
-    const queryString = window.location.search?.slice(1) || ''
-    const params = new URLSearchParams(queryString)
-    const preserved = {}
-    for (const [key, value] of params.entries()) {
-      if (value !== '') preserved[key] = value
-    }
-    return preserved
-  }
-
-  const mergePreservedQueryForStringHref = value => {
-    if (typeof value !== 'string' || !value || value.startsWith('#')) return value
-    const preservedQuery = getPersistedQuery()
-    if (Object.keys(preservedQuery).length === 0) return value
-
-    const isAbsolute = value.startsWith('http://') || value.startsWith('https://')
-    const url = new URL(value, LINK)
-    Object.entries(preservedQuery).forEach(([key, paramValue]) => {
-      if (!url.searchParams.has(key)) {
-        url.searchParams.set(key, paramValue)
-      }
-    })
-
-    if (isAbsolute) return url.toString()
-    return `${url.pathname}${url.search}${url.hash}`
-  }
-
-  const mergePreservedQueryForObjectHref = value => {
-    if (!value || typeof value !== 'object') return value
-    const preservedQuery = getPersistedQuery()
-    if (Object.keys(preservedQuery).length === 0) return value
-    return {
-      ...value,
-      query: {
-        ...preservedQuery,
-        ...(value.query || {})
-      }
-    }
-  }
-
   if (isExternal) {
     // 对于外部链接，必须是 string 类型
     const externalUrl =
@@ -106,14 +65,10 @@ const SmartLink = ({ href, children, ...rest }) => {
     )
   }
 
-  // 内部链接（可为对象形式）
-  const mergedHref =
-    typeof href === 'string'
-      ? mergePreservedQueryForStringHref(href)
-      : mergePreservedQueryForObjectHref(href)
-
+  // 内部链接严格使用调用方提供的 href，不自动继承当前页面的查询参数。
+  // 例如 /episodes?keyword=Social 仅用于节目筛选，不应污染文章、首页等其他链接。
   return (
-    <Link href={mergedHref} {...filterLinkProps(rest)}>
+    <Link href={href} {...filterLinkProps(rest)}>
       {children}
     </Link>
   )
