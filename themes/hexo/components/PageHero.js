@@ -12,12 +12,20 @@ export default function PageHero({ post, siteInfo }) {
 
   const headerImage = post?.pageCover ? post.pageCover : siteInfo?.pageCover
   const heading = isCollectionHero ? '合集' : post.title || post.name
-  // 节目页与栏目、合集页使用统一的 Hero 高度，保持标题上下留白一致
   const heroHeight = 'h-40 md:h-[220px]'
 
   return (
     <div id='header' className={`relative z-10 mb-2 w-full ${heroHeight} md:flex-shrink-0`}>
-      {!isPlainArchiveHero && (
+      {isPlainArchiveHero ? (
+        <div
+          className='pointer-events-none absolute inset-x-0 top-0 -bottom-44 select-none overflow-hidden'
+          aria-hidden='true'
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 54% at 50% 44%, rgba(200, 122, 56, 0.36) 0%, rgba(200, 122, 56, 0.14) 46%, rgba(200, 122, 56, 0) 80%)'
+          }}
+        />
+      ) : (
         <div
           className='pointer-events-none absolute inset-x-0 top-0 -bottom-44 select-none overflow-hidden'
           style={{
@@ -30,12 +38,15 @@ export default function PageHero({ post, siteInfo }) {
         </div>
       )}
 
-      <header id='article-header-cover' className='relative z-10 flex h-full w-full items-center pt-8 md:pt-10'>
-        <div className='w-full px-4 md:px-8 lg:px-24'>
-          <div className='mx-auto flex w-full justify-center lg:space-x-4'>
-            <div className='w-full max-w-4xl md:pl-5'>
-              <div className='mx-auto w-full max-w-[92%] text-left md:mx-0 md:max-w-none md:pl-5'>
-                <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-left text-3xl font-bold leading-snug sm:text-4xl md:leading-snug ${isPlainArchiveHero ? 'text-gray-900 dark:text-gray-100' : 'text-white shadow-text-md'}`}>
+      <header
+        id='article-header-cover'
+        className={`relative z-10 flex h-full w-full items-center pt-8 md:pt-10 ${isPlainArchiveHero ? 'justify-center text-center' : ''}`}
+      >
+        <div className={`w-full px-4 md:px-8 lg:px-24 ${isPlainArchiveHero ? 'flex justify-center' : ''}`}>
+          <div className={`mx-auto flex w-full max-w-4xl ${isPlainArchiveHero ? 'justify-center' : 'justify-center lg:space-x-4'}`}>
+            <div className={`w-full ${isPlainArchiveHero ? 'max-w-none' : 'max-w-4xl md:pl-5'}`}>
+              <div className={`mx-auto w-full ${isPlainArchiveHero ? 'max-w-none text-center' : 'max-w-[92%] text-left md:mx-0 md:max-w-none md:pl-5'}`}>
+                <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl font-bold leading-snug sm:text-4xl md:leading-snug ${isPlainArchiveHero ? 'justify-center text-gray-900 dark:text-gray-100' : 'text-white shadow-text-md'}`}>
                   {!isCollectionHero && siteConfig('POST_TITLE_ICON') && post.pageIcon && (
                     <NotionIcon icon={post.pageIcon} className='mr-1 inline-block text-3xl sm:text-4xl' />
                   )}
@@ -43,7 +54,7 @@ export default function PageHero({ post, siteInfo }) {
                 </div>
               </div>
             </div>
-            <div className='hidden w-80 flex-shrink-0 lg:block' />
+            {!isPlainArchiveHero && <div className='hidden w-80 flex-shrink-0 lg:block' />}
           </div>
         </div>
       </header>
