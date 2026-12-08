@@ -5,7 +5,6 @@ import { siteConfig } from '@/lib/config'
 import BlogPostListPage from './BlogPostListPage'
 import BlogPostListScroll from './BlogPostListScroll'
 import BlogPostCard from './BlogPostCard'
-import CollectionBar from './CollectionBar'
 import CONFIG from '../config'
 
 export default function CollectionPostList(props) {
@@ -16,7 +15,6 @@ export default function CollectionPostList(props) {
     featuredPosts = [],
     postCount = 0,
     featuredPostCount = 0,
-    collection = '',
     collectionProfile = null,
     siteInfo
   } = props
@@ -35,7 +33,7 @@ export default function CollectionPostList(props) {
     'relative inline-flex items-center py-2 text-sm font-medium text-[var(--theme-color)]'
 
   const inactiveClass =
-    'relative inline-flex items-center py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors'
+    'relative inline-flex items-center py-2 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
 
   const listStyle = siteConfig(
     'POST_LIST_STYLE',
@@ -45,16 +43,20 @@ export default function CollectionPostList(props) {
 
   return (
     <div>
-      <CollectionBar
-        collection={collection}
-        profile={collectionProfile}
-        postCount={postCount}
-      />
+      {/* 只显示当前合集简介，不重复显示标题和切换入口 */}
+      {collectionProfile?.summary && (
+        <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
+          <p className='text-sm leading-relaxed text-gray-500 dark:text-gray-400 break-words'>
+            {collectionProfile.summary}
+          </p>
+        </section>
+      )}
 
+      {/* 与栏目页完全一致的全部 / 精选切换 */}
       <div className='px-4 mb-5'>
         <nav
           aria-label='合集内容类型'
-          className='flex items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-200/80 dark:border-gray-700/80'
+          className='flex w-full items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-200/80 dark:border-gray-700/80'
         >
           <Link
             href={allHref}
