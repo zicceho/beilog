@@ -18,14 +18,14 @@ export default function ArticleAdjacent ({ prev, next }) {
         passHref
         className='py-1  cursor-pointer hover:underline justify-start items-center dark:text-white flex w-full h-full duration-200'>
 
-        <i className='mr-1 fas fa-angle-left' />{prev.title}
+        <i className='mr-1 fas fa-angle-left' />上一期
 
       </SmartLink>
       <SmartLink
         href={`/${next.slug}`}
         passHref
         className='py-1 cursor-pointer hover:underline justify-end items-center dark:text-white flex w-full h-full duration-200'>
-        {next.title}
+        下一期
         <i className='ml-1 my-1 fas fa-angle-right' />
 
       </SmartLink>
