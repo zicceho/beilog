@@ -68,7 +68,7 @@ export default function CategoryPostList(props) {
             </span>
 
             {!isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[var(--theme-color)]' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)]' />
             )}
           </Link>
 
@@ -82,7 +82,7 @@ export default function CategoryPostList(props) {
             </span>
 
             {isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[var(--theme-color)]' />
+              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)]' />
             )}
           </Link>
         </nav>
