@@ -142,10 +142,10 @@ export default function CollectionPostList(props) {
     <div>
       {/* 当前合集档案 */}
       <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
-        <div className='flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-5'>
+        <div className='flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-4'>
 
           {/* 左侧正方形封面 */}
-          <div className='relative w-full max-w-[184px] aspect-square sm:w-[184px] sm:h-[184px] sm:max-w-none shrink-0 self-center sm:self-start overflow-hidden rounded-xl border border-[#E7E5E0] dark:border-[#45433F] bg-[#F2F1EE] dark:bg-[#292825]'>
+          <div className='relative w-full max-w-[184px] aspect-square sm:w-[168px] sm:h-[168px] sm:max-w-none shrink-0 self-center sm:self-start overflow-hidden rounded-xl border border-[#E7E5E0] dark:border-[#45433F] bg-[#F2F1EE] dark:bg-[#292825]'>
             {coverImage ? (
               <img
                 src={coverImage}
@@ -163,15 +163,15 @@ export default function CollectionPostList(props) {
           </div>
 
           {/* 右侧合集信息 */}
-          <div className='w-full min-w-0 flex-1 sm:min-h-[184px] flex flex-col sm:justify-between'>
+          <div className='w-full min-w-0 flex-1 sm:min-h-[168px] flex flex-col sm:justify-between'>
 
             {/* 名称和切换入口 */}
-            <div className='relative flex items-center justify-center sm:justify-start gap-x-3 gap-y-1'>
-              <h1 className='w-full pr-12 text-center text-xl font-semibold tracking-wide text-gray-900 dark:text-gray-100 sm:w-auto sm:pr-0 sm:text-left sm:text-2xl'>
+            <div className='flex w-full items-center justify-center gap-2 sm:justify-start sm:gap-3'>
+              <h1 className='shrink-0 text-center text-xl font-semibold tracking-wide text-gray-900 dark:text-gray-100 sm:text-left sm:text-2xl'>
                 {currentCollection || collectionProfile?.title || '合集'}
               </h1>
 
-              <div className='absolute right-0 top-1/2 -translate-y-1/2 sm:static sm:translate-y-0'>
+              <div className='shrink-0'>
                 <CollectionBar
                   collection={currentCollection}
                   collectionOptions={collectionOptions}
@@ -184,16 +184,8 @@ export default function CollectionPostList(props) {
               <div className='mt-2'>
                 <p
                   ref={introRef}
-                  className='text-sm leading-[1.5] text-gray-600 dark:text-gray-300 break-words overflow-hidden'
-                  style={
-                    introExpanded
-                      ? {
-                          maxHeight: 'none'
-                        }
-                      : {
-                          maxHeight: '4.5em'
-                        }
-                  }
+                  className={`text-sm leading-[1.5] text-gray-600 dark:text-gray-300 break-words overflow-hidden ${introExpanded ? 'line-clamp-none' : 'line-clamp-2 sm:line-clamp-3'}`}
+                  
                 >
                   {collectionDescription}
                 </p>
