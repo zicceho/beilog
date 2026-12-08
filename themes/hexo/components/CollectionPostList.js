@@ -88,11 +88,14 @@ export default function CollectionPostList(props) {
     COLLECTION_PROFILES[currentCollection] || null
 
   const collectionDescription =
-    profileConfig?.description ||
     collectionProfile?.summary ||
+    profileConfig?.description ||
     ''
 
-  const collectionTags = profileConfig?.tags || []
+  const collectionTags =
+    Array.isArray(collectionProfile?.tags) && collectionProfile.tags.length > 0
+      ? collectionProfile.tags
+      : profileConfig?.tags || []
 
   const coverImage = collectionProfile?.pageCover || ''
 
