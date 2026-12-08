@@ -4,25 +4,26 @@ import TwikooCommentCount from '@/components/TwikooCommentCount'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { getCategoryUrl } from '@/lib/utils/category'
+import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import SmartLink from '@/components/SmartLink'
 
-const SUMMARY_MAX = 68
+const SUMMARY_MAX = 58
 const truncateSummary = text => {
   if (!text) return ''
-  const clean = text.replace(/\s+/g, ' ').trim()
+  const clean = text.replace(/\\s+/g, ' ').trim()
   if (clean.length <= SUMMARY_MAX) return clean
   return clean.slice(0, SUMMARY_MAX).trim() + '...'
 }
 
 const extractEpisodeNumber = slug => {
   if (!slug) return ''
-  const match = String(slug).match(/(\d+)(?!.*\d)/)
+  const match = String(slug).match(/(\\d+)(?!.*\\d)/)
   return match ? match[1] : ''
 }
 
 export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary, featuredType = null }) => {
   const { NOTION_CONFIG } = useGlobal()
-  
+
   const normalizedFeaturedType = String(featuredType ?? '')
     .trim()
     .toLowerCase()
@@ -32,37 +33,44 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
   const extraCount = guests.length - 3
   const episodeNumber = extractEpisodeNumber(post?.slug)
 
+  // Keyword 是 Notion 后台的主题标签字段；人物 tags 仍由上方原有区域展示。
+  const keywordValues = Array.isArray(post?.keyword)
+    ? post.keyword
+    : post?.keyword
+      ? [post.keyword]
+      : []
+  const visibleKeywords = [...new Set(
+    keywordValues
+      .map(value => String(value || '').trim())
+      .filter(Boolean)
+  )].slice(0, 3)
+
   return (
     <article className={`flex flex-col justify-between lg:p-6 p-4 lg:px-8 px-6 ${showPageCover && !showPreview ? 'md:w-[62%] w-full md:max-h-60' : 'w-full'}`}>
       <div>
         <header>
           <h2>
             <SmartLink href={post?.href} passHref className={`line-clamp-2 replace cursor-pointer text-2xl ${showPreview ? 'text-center' : ''} leading-tight font-bold text-gray-600 dark:text-gray-100 hover:text-indigo-700 dark:hover:text-indigo-400`}>
-              
               {(normalizedFeaturedType === 'pinned' || normalizedFeaturedType === '置顶') && (
                 <span className='inline-block px-1.5 py-0.5 text-[10px] font-medium rounded mr-1.5 align-middle bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200'>
                   置顶
                 </span>
               )}
-              
               {(normalizedFeaturedType === 'featured' || normalizedFeaturedType === '精选') && (
                 <span className='inline-block px-1.5 py-0.5 text-[10px] font-medium rounded mr-1.5 align-middle bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300'>
                   精选
                 </span>
               )}
-              
               {(normalizedFeaturedType === 'member' || normalizedFeaturedType === '会员') && (
                 <span className='inline-block px-1.5 py-0.5 text-[10px] font-medium rounded mr-1.5 align-middle bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300'>
                   会员
                 </span>
               )}
-              
               {(normalizedFeaturedType === 'latest' || normalizedFeaturedType === '最新') && (
                 <span className='inline-block px-1.5 py-0.5 text-[10px] font-medium rounded mr-1.5 align-middle bg-green-100 text-green-700 dark:bg-green-900/60 dark:text-green-300'>
                   最新
                 </span>
               )}
-              
               {siteConfig('POST_TITLE_ICON') && <NotionIcon icon={post.pageIcon} />}
               <span className='menu-link '>{post.title}</span>
             </SmartLink>
@@ -107,6 +115,21 @@ export const BlogPostCardInfo = ({ post, showPreview, showPageCover, showSummary
         )}
         {showPreview && <div className='overflow-ellipsis truncate'><NotionPage post={post} /></div>}
       </div>
+
+      {visibleKeywords.length > 0 && (
+        <div className='mt-2 flex flex-wrap items-center justify-end gap-1.5'>
+          {visibleKeywords.map(keyword => (
+            <SmartLink
+              key={keyword}
+              href={`/episodes?keyword=${encodeURIComponent(getEpisodeKeywordSlug(keyword, NOTION_CONFIG))}`}
+              passHref
+              className='inline-flex items-center rounded-md border border-[#E7E5E0] bg-[#F2F1EE] px-2 py-1 text-[11px] leading-none text-[#66635E] transition-colors hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] dark:border-[#45433F] dark:bg-[#302F2B] dark:text-[#C9C5BD]'
+            >
+              #{keyword}
+            </SmartLink>
+          ))}
+        </div>
+      )}
     </article>
   )
 }
