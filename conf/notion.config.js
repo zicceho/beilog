@@ -35,6 +35,7 @@ module.exports = {
     collection: process.env.NEXT_PUBLIC_NOTION_PROPERTY_COLLECTION || 'collection',
     date: process.env.NEXT_PUBLIC_NOTION_PROPERTY_DATE || 'date',
     tags: process.env.NEXT_PUBLIC_NOTION_PROPERTY_TAGS || 'tags',
+    keyword: process.env.NEXT_PUBLIC_NOTION_PROPERTY_KEYWORD || 'keyword',
     icon: process.env.NEXT_PUBLIC_NOTION_PROPERTY_ICON || 'icon',
     ext: process.env.NEXT_PUBLIC_NOTION_PROPERTY_EXT || 'ext', // 扩展字段，存放json-string，用于复杂业务
     audio: process.env.NEXT_PUBLIC_NOTION_PROPERTY_AUDIO || 'Audio' // 音频链接字段，对应Notion中的Audio属性

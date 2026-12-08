@@ -1,12 +1,12 @@
-import { useEffect } from 'react'
-import Link from 'next/link'
+import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import { isBrowser } from '@/lib/utils'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
-import PaginationNumber from './PaginationNumber'
+import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
 
-const TAGS = [
+const TOPICS = [
   { name: '亲密关系', icon: 'heart' },
   { name: '社交关系', icon: 'users' },
   { name: '个人成长', icon: 'sprout' },
@@ -36,7 +36,7 @@ const ICON_PATHS = {
   sun: <><circle cx='12' cy='12' r='4' /><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' /></>
 }
 
-function TagIcon({ name }) {
+function TopicIcon({ name }) {
   return (
     <svg viewBox='0 0 24 24' className='h-4 w-4 shrink-0' fill='none' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
       {ICON_PATHS[name]}
@@ -89,18 +89,42 @@ const getPostFeaturedType = post => {
 }
 
 const EpisodesPage = props => {
-  const {
-    archivePosts = {},
-    page = 1,
-    currentPage,
-    episodesTotalPages = 1,
-    siteInfo,
-    posts = [],
-    selectedTag = '',
-    episodeTagCounts = {}
-  } = props
+  const { siteInfo, posts = [], allEpisodes = [], page: staticPage, currentPage: legacyCurrentPage } = props
 
+  const router = useRouter()
+  const [selectedKeyword, setSelectedKeyword] = useState('')
+  const [currentPage, setCurrentPage] = useState(Number(legacyCurrentPage || staticPage) || 1)
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
+  const topicOptions = TOPICS
+  const sourceEpisodes = Array.isArray(allEpisodes) && allEpisodes.length ? allEpisodes : posts
+  const filteredEpisodes = useMemo(() => {
+    if (!selectedKeyword) return sourceEpisodes
+    return sourceEpisodes.filter(post => {
+      const values = Array.isArray(post.keyword) ? post.keyword : [post.keyword]
+      return values.some(value => String(value || '').trim() === selectedKeyword)
+    })
+  }, [sourceEpisodes, selectedKeyword])
+  const totalPages = Math.max(1, Math.ceil(filteredEpisodes.length / EPISODES_PER_PAGE))
+  const visibleEpisodes = filteredEpisodes.slice((currentPage - 1) * EPISODES_PER_PAGE, currentPage * EPISODES_PER_PAGE)
+  const visibleArchive = groupEpisodesByMonth(visibleEpisodes)
+
+  useEffect(() => {
+    if (!router.isReady) return
+    const keyword = Array.isArray(router.query.keyword) ? router.query.keyword[0] : router.query.keyword
+    const queryPage = Number(Array.isArray(router.query.page) ? router.query.page[0] : router.query.page)
+    const pageNumber = queryPage || Number(legacyCurrentPage || staticPage) || 1
+    setSelectedKeyword(keyword || '')
+    setCurrentPage(Math.max(1, pageNumber))
+  }, [router.isReady, router.query.keyword, router.query.page])
+
+  const updateFilter = (keyword, pageNumber = 1) => {
+    setSelectedKeyword(keyword)
+    setCurrentPage(pageNumber)
+    const query = {}
+    if (keyword) query.keyword = keyword
+    if (pageNumber > 1) query.page = String(pageNumber)
+    router.replace({ pathname: '/episodes', query }, undefined, { shallow: true, scroll: false })
+  }
 
   useEffect(() => {
     if (isBrowser) {
@@ -114,13 +138,8 @@ const EpisodesPage = props => {
     }
   }, [])
 
-  const currentPageNumber = currentPage !== undefined && currentPage !== null
-    ? Number(currentPage)
-    : typeof page === 'number' || typeof page === 'string'
-      ? Number(page)
-      : NaN
-  const isFirstPage = currentPageNumber === 1
-  const latestPost = isFirstPage && Array.isArray(posts) && posts.length > 0 ? posts[0] : null
+  const isFirstPage = currentPage === 1
+  const latestPost = isFirstPage && visibleEpisodes.length > 0 ? visibleEpisodes[0] : null
   const latestIdentity = getPostIdentity(latestPost)
 
   const activeClass = 'text-[var(--theme-color)] bg-[var(--theme-color)]/[0.08] font-medium'
@@ -128,33 +147,26 @@ const EpisodesPage = props => {
 
   return (
     <div className='w-full px-2 md:px-0'>
-      <nav aria-label='节目标签筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
-        <Link href='/episodes' aria-current={!selectedTag ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedTag ? activeClass : inactiveClass}`}>
-          {!selectedTag && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
+      <nav aria-label='节目主题筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
+        <button type='button' onClick={() => updateFilter('')} aria-pressed={!selectedKeyword} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedKeyword ? activeClass : inactiveClass}`}>
+          {!selectedKeyword && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
           <span>全部</span>
-        </Link>
-        {TAGS.map(item => {
-          const selected = selectedTag === item.name
+        </button>
+        {topicOptions.map(item => {
+          const selected = selectedKeyword === item.name
           return (
-            <Link
-              key={item.name}
-              href={`/episodes/tag/${encodeURIComponent(item.name)}`}
-              aria-current={selected ? 'page' : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}
-            >
-              <TagIcon name={item.icon} />
+            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}>
+              <TopicIcon name={item.icon} />
               <span>{item.name}</span>
-              {selected && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
-            </Link>
+            </button>
           )
         })}
       </nav>
-
-      {Object.keys(archivePosts).map(month => (
+      {Object.keys(visibleArchive).map(month => (
         <section key={month} id={month} className='mb-8'>
           <div className='mb-4 text-2xl font-extrabold text-gray-700 dark:text-gray-300'>{month}</div>
           <div className='space-y-6'>
-            {(archivePosts[month] || []).map((post, localIndex) => {
+            {(visibleArchive[month] || []).map((post, localIndex) => {
               const identity = getPostIdentity(post)
               const resolvedFeaturedType = getPostFeaturedType(post)
               const originalType = String(resolvedFeaturedType || '').trim().toLowerCase()
@@ -165,7 +177,7 @@ const EpisodesPage = props => {
               } else if (originalType === 'latest') {
                 displayFeaturedType = null
               }
-              const globalIndex = Array.isArray(posts) ? posts.findIndex(item => getPostIdentity(item) === identity) : -1
+              const globalIndex = Array.isArray(visibleEpisodes) ? visibleEpisodes.findIndex(item => getPostIdentity(item) === identity) : -1
               const displayPost = { ...post, featuredType: displayFeaturedType }
               return (
                 <div key={displayPost.id || displayPost.slug || `${month}-${localIndex}`} id={String(displayPost.slug || '')} className='scroll-mt-24'>
@@ -182,7 +194,14 @@ const EpisodesPage = props => {
           </div>
         </section>
       ))}
-      <PaginationNumber page={page} totalPage={episodesTotalPages} />
+      {filteredEpisodes.length === 0 && <div className='py-12 text-center text-sm text-gray-500'>这个主题下暂时还没有节目</div>}
+      {totalPages > 1 && (
+        <div className='mt-10 mb-5 flex justify-center items-center gap-3 py-3'>
+          <button type='button' disabled={currentPage <= 1} onClick={() => updateFilter(selectedKeyword, currentPage - 1)} className='px-3 py-1 text-sm disabled:opacity-30'>上一页</button>
+          <span className='text-sm text-gray-500'>{currentPage} / {totalPages}</span>
+          <button type='button' disabled={currentPage >= totalPages} onClick={() => updateFilter(selectedKeyword, currentPage + 1)} className='px-3 py-1 text-sm disabled:opacity-30'>下一页</button>
+        </div>
+      )}
     </div>
   )
 }
