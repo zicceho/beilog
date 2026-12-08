@@ -24,9 +24,6 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
   const fallbackAvatar = siteConfig('HOME_BANNER_IMAGE') || ''
   const avatarSrc = person.avatar || fallbackAvatar
   const showImage = avatarSrc && !imgFailed
-  const isOnline = person.status === '在馆'
-  const isUnknown = person.status === '未知' || !person.status
-  const dotColor = isOnline ? '#22c55e' : isUnknown ? '#eab308' : '#9ca3af'
   const titleColorClass =
     NOTION_TITLE_COLORS[person.color] || NOTION_TITLE_COLORS.gray
 
@@ -58,14 +55,6 @@ const PersonProfileHeader = ({ tag, friends = [] }) => {
               {person.name.charAt(0)}
             </div>
           )}
-          <span
-            className='absolute bottom-0.5 right-0.5 h-3 w-3 rounded-full border-2'
-            aria-label={person.status || '状态未知'}
-            style={{
-              backgroundColor: dotColor,
-              borderColor: 'var(--hexo-color-card)'
-            }}
-          />
         </div>
 
         <div className='min-w-0 flex-1'>

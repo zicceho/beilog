@@ -59,17 +59,6 @@ const FriendCard = ({ member }) => {
           {member.title}
         </div>
       )}
-
-      {/* 关注按钮：默认显示 */}
-      {member.weibo && (
-        <a
-          href={member.weibo}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='mt-1 px-3 py-0.5 text-sm rounded-full border border-[var(--theme-color)] text-[var(--theme-color)] hover:bg-[var(--theme-color)] hover:text-white transition-colors'>
-          +关注
-        </a>
-      )}
     </div>
   )
 }
