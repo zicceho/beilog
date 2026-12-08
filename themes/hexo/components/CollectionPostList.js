@@ -7,6 +7,7 @@ import BlogPostListPage from './BlogPostListPage'
 import BlogPostListScroll from './BlogPostListScroll'
 import BlogPostCard from './BlogPostCard'
 import CollectionBar from './CollectionBar'
+import { getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 import CONFIG from '../config'
 
 /**
@@ -137,10 +138,10 @@ export default function CollectionPostList(props) {
     <div>
       {/* 当前合集档案 */}
       <section className='relative z-20 px-4 pt-2 pb-3 mb-4'>
-        <div className='flex items-stretch gap-3 sm:gap-5'>
+        <div className='flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-5'>
 
           {/* 左侧正方形封面 */}
-          <div className='relative w-[168px] h-[168px] sm:w-[184px] sm:h-[184px] shrink-0 self-start overflow-hidden rounded-xl border border-[#E7E5E0] dark:border-[#45433F] bg-[#F2F1EE] dark:bg-[#292825]'>
+          <div className='relative w-full max-w-[184px] aspect-square sm:w-[184px] sm:h-[184px] sm:max-w-none shrink-0 self-center sm:self-start overflow-hidden rounded-xl border border-[#E7E5E0] dark:border-[#45433F] bg-[#F2F1EE] dark:bg-[#292825]'>
             {coverImage ? (
               <img
                 src={coverImage}
@@ -158,7 +159,7 @@ export default function CollectionPostList(props) {
           </div>
 
           {/* 右侧合集信息 */}
-          <div className='min-w-0 flex-1 min-h-[168px] sm:min-h-[184px] flex flex-col justify-between'>
+          <div className='w-full min-w-0 flex-1 sm:min-h-[184px] flex flex-col sm:justify-between'>
 
             {/* 名称和切换入口 */}
             <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
@@ -210,12 +211,15 @@ export default function CollectionPostList(props) {
             {collectionTags.length > 0 && (
               <div className='mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2'>
                 {collectionTags.map(tag => (
-                  <span
+                  <Link
                     key={tag}
-                    className='inline-flex items-center rounded-full border border-[#E7E5E0] bg-[#F2F1EE] px-2.5 py-1.5 text-[11px] sm:text-xs leading-none text-[#66635E] dark:border-[#45433F] dark:bg-[#302F2B] dark:text-[#C9C5BD]'
+                    href={`/episodes?keyword=${encodeURIComponent(
+                      getEpisodeKeywordSlug(tag, props.NOTION_CONFIG)
+                    )}`}
+                    className='inline-flex items-center rounded-full border border-[#E7E5E0] bg-[#F2F1EE] px-2.5 py-1.5 text-[11px] sm:text-xs leading-none text-[#66635E] transition-colors hover:border-[var(--theme-color)] hover:text-[var(--theme-color)] dark:border-[#45433F] dark:bg-[#302F2B] dark:text-[#C9C5BD]'
                   >
                     #{tag}
-                  </span>
+                  </Link>
                 ))}
               </div>
             )}

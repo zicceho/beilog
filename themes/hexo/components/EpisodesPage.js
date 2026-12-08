@@ -5,6 +5,7 @@ import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import { EPISODES_PER_PAGE, groupEpisodesByMonth } from '@/lib/utils/episodes'
+import { getEpisodeKeywordName, getEpisodeKeywordSlug } from '@/lib/utils/episodeKeyword'
 
 const TOPICS = [
   { name: '亲密关系', english: 'Intimacy' },
@@ -90,7 +91,7 @@ const EpisodesPage = props => {
     const keyword = Array.isArray(router.query.keyword) ? router.query.keyword[0] : router.query.keyword
     const queryPage = Number(Array.isArray(router.query.page) ? router.query.page[0] : router.query.page)
     const pageNumber = queryPage || Number(legacyCurrentPage || staticPage) || 1
-    setSelectedKeyword(keyword || '')
+    setSelectedKeyword(getEpisodeKeywordName(keyword || '', CONFIG))
     setCurrentPage(Math.max(1, pageNumber))
   }, [router.isReady, router.query.keyword, router.query.page])
 
@@ -98,7 +99,7 @@ const EpisodesPage = props => {
     setSelectedKeyword(keyword)
     setCurrentPage(pageNumber)
     const query = {}
-    if (keyword) query.keyword = keyword
+    if (keyword) query.keyword = getEpisodeKeywordSlug(keyword, CONFIG)
     if (pageNumber > 1) query.page = String(pageNumber)
     router.replace({ pathname: '/episodes', query }, undefined, { shallow: true, scroll: false })
   }
