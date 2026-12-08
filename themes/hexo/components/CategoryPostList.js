@@ -45,7 +45,7 @@ export default function CategoryPostList(props) {
     'relative inline-flex items-center py-2 text-sm font-medium text-[var(--theme-color)]'
 
   const inactiveClass =
-    'relative inline-flex items-center py-2 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors'
+    'relative inline-flex items-center py-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors'
 
   return (
     <div>
@@ -56,19 +56,19 @@ export default function CategoryPostList(props) {
       <div className='px-4 mb-5'>
         <nav
           aria-label='栏目内容类型'
-          className='flex w-full items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-200/80 dark:border-gray-700/80'
+          className='flex w-full items-center gap-7 overflow-x-auto whitespace-nowrap border-b border-gray-300 dark:border-gray-600'
         >
           <Link
             href={allHref}
             className={isFeaturedView ? inactiveClass : activeClass}
           >
             全部
-            <span className='ml-1.5 text-xs opacity-65'>
+            <span className='ml-1.5 text-xs opacity-75 tabular-nums'>
               {postCount}
             </span>
 
             {!isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-70' />
+              <span className='absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[var(--theme-color)]' />
             )}
           </Link>
 
@@ -77,12 +77,12 @@ export default function CategoryPostList(props) {
             className={isFeaturedView ? activeClass : inactiveClass}
           >
             精选
-            <span className='ml-1.5 text-xs opacity-65'>
+            <span className='ml-1.5 text-xs opacity-75 tabular-nums'>
               {featuredPostCount}
             </span>
 
             {isFeaturedView && (
-              <span className='absolute bottom-0 left-0 h-px w-full rounded-full bg-[var(--theme-color)] opacity-70' />
+              <span className='absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-[var(--theme-color)]' />
             )}
           </Link>
         </nav>
