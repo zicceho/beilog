@@ -1,39 +1,42 @@
-
 import LazyImage from '@/components/LazyImage'
 import NotionIcon from '@/components/NotionIcon'
 import { siteConfig } from '@/lib/config'
-import CollectionBar from './CollectionBar'
 
 /**
  * 普通页面 / 节目页 / 栏目页 / 合集页 Hero
  */
 export default function PageHero({
   post,
-  siteInfo,
-  collectionOptions = [],
-  collection = ''
+  siteInfo
 }) {
   if (!post) {
     return null
   }
 
-  // 仅栏目总入口去掉背景图片和羽化效果
+  // 栏目总入口和合集详情页均不显示背景图、遮罩及羽化层
   const isCategoryHero =
     post?.type === 'Page' && post?.title === '栏目'
+
+  const isCollectionHero = Boolean(post?.isCollectionHero)
+
+  const isPlainArchiveHero =
+    isCategoryHero || isCollectionHero
 
   const headerImage = post?.pageCover
     ? post.pageCover
     : siteInfo?.pageCover
 
-  const isCollectionHero = Boolean(post?.isCollectionHero)
+  // 合集页顶部固定显示“合集”，具体合集名称放在下方档案卡片中
+  const heading = isCollectionHero
+    ? '合集'
+    : post.title || post.name
 
   return (
     <div
       id='header'
       className='w-full h-40 md:h-[220px] relative md:flex-shrink-0 z-10 mb-2'
     >
-      {/* 栏目页不渲染背景图、遮罩和羽化层 */}
-      {!isCategoryHero && (
+      {!isPlainArchiveHero && (
         <div
           className='absolute inset-x-0 top-0 -bottom-44 pointer-events-none select-none overflow-hidden'
           style={{
@@ -53,7 +56,7 @@ export default function PageHero({
         </div>
       )}
 
-      {/* 保持原来的标题容器、尺寸、位置和边距 */}
+      {/* 保持原有 Hero 高度、标题位置、尺寸及边距 */}
       <header
         id='article-header-cover'
         className='relative z-10 w-full h-full flex items-center pt-8 md:pt-10'
@@ -64,12 +67,13 @@ export default function PageHero({
               <div className='w-full max-w-[92%] mx-auto md:max-w-none md:mx-0 md:pl-5 text-left'>
                 <div
                   className={`flex flex-wrap items-center gap-x-3 gap-y-2 leading-snug font-bold text-3xl sm:text-4xl md:leading-snug text-left ${
-                    isCategoryHero
+                    isPlainArchiveHero
                       ? 'text-gray-900 dark:text-gray-100'
                       : 'shadow-text-md text-white'
                   }`}
                 >
-                  {siteConfig('POST_TITLE_ICON') &&
+                  {!isCollectionHero &&
+                    siteConfig('POST_TITLE_ICON') &&
                     post.pageIcon && (
                       <NotionIcon
                         icon={post.pageIcon}
@@ -77,20 +81,12 @@ export default function PageHero({
                       />
                     )}
 
-                  <span>{post.title || post.name}</span>
-
-                  {isCollectionHero && (
-                    <span className='relative top-0.5 font-normal leading-none'>
-                      <CollectionBar
-                        collection={collection}
-                        collectionOptions={collectionOptions}
-                      />
-                    </span>
-                  )}
+                  <span>{heading}</span>
                 </div>
               </div>
             </div>
 
+            {/* 保留原有右侧占位，避免影响主体和侧栏对齐 */}
             <div className='hidden lg:block lg:w-80 flex-shrink-0'></div>
           </div>
         </div>
