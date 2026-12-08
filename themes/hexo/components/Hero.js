@@ -152,7 +152,7 @@ const Hero = props => {
           className='dark:hidden absolute inset-0'
           style={{
             background:
-              'radial-gradient(ellipse 60% 54% at 50% 44%, rgba(200, 122, 56, 0.36) 0%, rgba(200, 122, 56, 0.14) 46%, rgba(200, 122, 56, 0) 80%)'
+              'radial-gradient(ellipse 66% 58% at 50% 44%, rgba(200, 122, 56, 0.48) 0%, rgba(200, 122, 56, 0.20) 48%, rgba(200, 122, 56, 0) 82%)'
           }}
         />
 
