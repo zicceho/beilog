@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router'
 import Link from 'next/link'
 import { isBrowser } from '@/lib/utils'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
-import PaginationNumber from './PaginationNumber'
+import { groupEpisodesByMonth } from '@/lib/utils/episodes'
 
 const TAGS = [
   { name: '亲密关系', icon: 'heart' },
@@ -96,11 +97,42 @@ const EpisodesPage = props => {
     episodesTotalPages = 1,
     siteInfo,
     posts = [],
-    selectedTag = '',
-    episodeTagCounts = {}
+    allEpisodes = []
   } = props
 
+  const router = useRouter()
+  const [selectedKeyword, setSelectedKeyword] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
   const showSummary = siteConfig('HEXO_POST_LIST_SUMMARY', null, CONFIG)
+  const topicOptions = TAGS
+  const sourceEpisodes = Array.isArray(allEpisodes) && allEpisodes.length ? allEpisodes : posts
+  const filteredEpisodes = useMemo(() => {
+    if (!selectedKeyword) return sourceEpisodes
+    return sourceEpisodes.filter(post => {
+      const values = Array.isArray(post.keyword) ? post.keyword : [post.keyword]
+      return values.some(value => String(value || '').trim() === selectedKeyword)
+    })
+  }, [sourceEpisodes, selectedKeyword])
+  const totalPages = Math.max(1, Math.ceil(filteredEpisodes.length / 12))
+  const visibleEpisodes = filteredEpisodes.slice((currentPage - 1) * 12, currentPage * 12)
+  const visibleArchive = groupEpisodesByMonth(visibleEpisodes)
+
+  useEffect(() => {
+    if (!router.isReady) return
+    const keyword = Array.isArray(router.query.keyword) ? router.query.keyword[0] : router.query.keyword
+    const pageNumber = Number(Array.isArray(router.query.page) ? router.query.page[0] : router.query.page) || 1
+    setSelectedKeyword(keyword || '')
+    setCurrentPage(Math.max(1, pageNumber))
+  }, [router.isReady, router.query.keyword, router.query.page])
+
+  const updateFilter = (keyword, pageNumber = 1) => {
+    setSelectedKeyword(keyword)
+    setCurrentPage(pageNumber)
+    const query = {}
+    if (keyword) query.keyword = keyword
+    if (pageNumber > 1) query.page = String(pageNumber)
+    router.replace({ pathname: '/episodes', query }, undefined, { shallow: true, scroll: false })
+  }
 
   useEffect(() => {
     if (isBrowser) {
@@ -114,13 +146,8 @@ const EpisodesPage = props => {
     }
   }, [])
 
-  const currentPageNumber = currentPage !== undefined && currentPage !== null
-    ? Number(currentPage)
-    : typeof page === 'number' || typeof page === 'string'
-      ? Number(page)
-      : NaN
-  const isFirstPage = currentPageNumber === 1
-  const latestPost = isFirstPage && Array.isArray(posts) && posts.length > 0 ? posts[0] : null
+  const isFirstPage = currentPage === 1
+  const latestPost = isFirstPage && visibleEpisodes.length > 0 ? visibleEpisodes[0] : null
   const latestIdentity = getPostIdentity(latestPost)
 
   const activeClass = 'text-[var(--theme-color)] bg-[var(--theme-color)]/[0.08] font-medium'
@@ -128,33 +155,26 @@ const EpisodesPage = props => {
 
   return (
     <div className='w-full px-2 md:px-0'>
-      <nav aria-label='节目标签筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
-        <Link href='/episodes' aria-current={!selectedTag ? 'page' : undefined} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedTag ? activeClass : inactiveClass}`}>
-          {!selectedTag && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
+      <nav aria-label='节目主题筛选' className='mb-7 flex flex-wrap items-center gap-x-2 gap-y-2 px-2 sm:px-3'>
+        <button type='button' onClick={() => updateFilter('')} aria-pressed={!selectedKeyword} className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${!selectedKeyword ? activeClass : inactiveClass}`}>
+          {!selectedKeyword && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
           <span>全部</span>
-        </Link>
-        {TAGS.map(item => {
-          const selected = selectedTag === item.name
+        </button>
+        {topicOptions.map(item => {
+          const selected = selectedKeyword === item.name
           return (
-            <Link
-              key={item.name}
-              href={`/episodes/tag/${encodeURIComponent(item.name)}`}
-              aria-current={selected ? 'page' : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}
-            >
+            <button key={item.name} type='button' onClick={() => updateFilter(item.name)} aria-pressed={selected} className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors ${selected ? activeClass : inactiveClass}`}>
               <TagIcon name={item.icon} />
               <span>{item.name}</span>
-              {selected && <span className='h-1.5 w-1.5 shrink-0 rounded-full bg-current' />}
-            </Link>
+            </button>
           )
         })}
       </nav>
-
-      {Object.keys(archivePosts).map(month => (
+      {Object.keys(visibleArchive).map(month => (
         <section key={month} id={month} className='mb-8'>
           <div className='mb-4 text-2xl font-extrabold text-gray-700 dark:text-gray-300'>{month}</div>
           <div className='space-y-6'>
-            {(archivePosts[month] || []).map((post, localIndex) => {
+            {(visibleArchive[month] || []).map((post, localIndex) => {
               const identity = getPostIdentity(post)
               const resolvedFeaturedType = getPostFeaturedType(post)
               const originalType = String(resolvedFeaturedType || '').trim().toLowerCase()
@@ -165,7 +185,7 @@ const EpisodesPage = props => {
               } else if (originalType === 'latest') {
                 displayFeaturedType = null
               }
-              const globalIndex = Array.isArray(posts) ? posts.findIndex(item => getPostIdentity(item) === identity) : -1
+              const globalIndex = Array.isArray(visibleEpisodes) ? visibleEpisodes.findIndex(item => getPostIdentity(item) === identity) : -1
               const displayPost = { ...post, featuredType: displayFeaturedType }
               return (
                 <div key={displayPost.id || displayPost.slug || `${month}-${localIndex}`} id={String(displayPost.slug || '')} className='scroll-mt-24'>
@@ -182,7 +202,14 @@ const EpisodesPage = props => {
           </div>
         </section>
       ))}
-      <PaginationNumber page={page} totalPage={episodesTotalPages} />
+      {filteredEpisodes.length === 0 && <div className='py-12 text-center text-sm text-gray-500'>这个主题下暂时还没有节目</div>}
+      {totalPages > 1 && (
+        <div className='mt-10 mb-5 flex justify-center items-center gap-3 py-3'>
+          <button type='button' disabled={currentPage <= 1} onClick={() => updateFilter(selectedKeyword, currentPage - 1)} className='px-3 py-1 text-sm disabled:opacity-30'>上一页</button>
+          <span className='text-sm text-gray-500'>{currentPage} / {totalPages}</span>
+          <button type='button' disabled={currentPage >= totalPages} onClick={() => updateFilter(selectedKeyword, currentPage + 1)} className='px-3 py-1 text-sm disabled:opacity-30'>下一页</button>
+        </div>
+      )}
     </div>
   )
 }
