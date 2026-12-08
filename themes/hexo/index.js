@@ -40,7 +40,7 @@ import NotionAudioEnhancer from './components/NotionAudioEnhancer'
 import GlobalAudioPlayer from './components/GlobalAudioPlayer'
 import EpisodesPage from './components/EpisodesPage'
 import FriendsPage from './components/FriendsPage'
-import PersonProfileHeader from './components/PersonProfileHeader'
+import PersonTagPostList from './components/PersonTagPostList'
 import TimestampLinker from './components/TimestampLinker'
 import MarkdownArticle from './components/MarkdownArticle'
 import CONFIG from './config'
@@ -253,13 +253,19 @@ const LayoutPostList = props => {
 
   return (
     <div>
-      {isTagPage && <PersonProfileHeader tag={props.tag} friends={props.friends || []} />}
-      <SlotBar {...props} />
-      {siteConfig('POST_LIST_STYLE') === 'page' ? (
-        <BlogPostListPage {...props} />
+      {isTagPage ? (
+        <PersonTagPostList {...props} />
       ) : (
-        <BlogPostListScroll {...props} />
+        <>
+          <SlotBar {...props} />
+          {siteConfig('POST_LIST_STYLE') === 'page' ? (
+            <BlogPostListPage {...props} />
+          ) : (
+            <BlogPostListScroll {...props} />
+          )}
+        </>
       )}
+
     </div>
   )
 }
