@@ -11,7 +11,7 @@ export default function PageHero({ post, siteInfo }) {
   const isPlainArchiveHero = isCategoryHero || isCollectionHero || isEpisodesHero
 
   const headerImage = post?.pageCover ? post.pageCover : siteInfo?.pageCover
-  const heading = isCollectionHero ? '合集' : post.title || post.name
+  const heading = isCollectionHero ? '主题' : post.title || post.name
   const heroHeight = 'h-40 md:h-[220px]'
 
   return (
